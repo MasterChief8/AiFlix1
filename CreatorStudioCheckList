@@ -1,0 +1,20 @@
+
+Creator Studio — Frontend
+Create a complete creator workspace. It must visually represent the AI content-generation pipeline even though no real
+AI API is connected.
+
+• Creator Dashboard — projects, drafts, published content, generation usage and quick actions.
+• Projects — list/grid, search, filter, status badges and project actions.
+• Create Project — title, description, genre, language, aspect ratio, duration and content type.
+• AI Prompt Screen — prompt editor, style, tone, visual style and generation settings.
+• Script Generator UI — prompt → generated script mock result, edit/regenerate buttons.
+• Storyboard — scene cards, scene order, duration, image/visual placeholders and edit actions.
+• Character Studio — character cards, traits, appearance, voice and consistency settings.
+• Voice Studio — voice selection, language, preview button and audio waveform mock.
+• Music Studio — mood, genre, duration, track cards and preview UI.
+• Video Generation — generation queue, progress indicator, scene status and estimated progress mock.
+• Subtitle Editor — timeline/list view, subtitle text editing and language selector.
+• Poster/Thumbnail — generated poster gallery, select/edit/download mock actions.
+• Project Preview — complete content preview with metadata.
+• Submit for Review — validation checklist and submission confirmation modal.
+• Creator Analytics — views, watch time, likes, completion and earnings mock charts.
