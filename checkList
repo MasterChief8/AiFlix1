@@ -1,5 +1,5 @@
 # AIflix Frontend Milestone Checklist
-
+https://google.gallerycdn.vsassets.io/extensions/google/google-antigravity/1.1.0/1787843649777/Microsoft.VisualStudio.Services.Icons.Default
 - [x] Tech Stack & Theme Design Tokens (Tailwind CSS v4, Obsidian #07080E, Purple #A855F7, Cyan #00F0FF) ✅
 - [x] TypeScript Data Models & Mock Data Layer (25+ AI titles, plans, creator projects, admin items) ✅
 - [x] Global Zustand Stores (Auth/Persona, Watchlist, Toast, Creator, Admin) ✅

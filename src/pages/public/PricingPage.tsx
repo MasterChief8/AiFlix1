@@ -8,185 +8,91 @@ import { Modal } from '../../components/common/Modal';
 import { 
   Check, 
   X, 
-  Sparkles, 
-  Zap, 
-  Film, 
-  Layers, 
   Crown, 
   ShieldCheck, 
   CreditCard, 
   ChevronDown, 
   ChevronUp, 
   HelpCircle,
-  Cpu,
   Tv,
-  ArrowRight,
-  Gift,
-  CheckCircle2
+  Download,
+  Smartphone
 } from 'lucide-react';
 
 interface PricingPlan {
   id: string;
-  tierRank: number;
-  name: string;
+  name: 'Basic with Ads' | 'Standard Full HD' | 'Premium 4K HDR';
   tagline: string;
   monthlyPrice: number;
   annualMonthlyPrice: number;
-  credits: number;
   screens: number;
   quality: string;
   audio: string;
+  downloads: boolean;
   isPopular?: boolean;
   badge?: string;
   features: string[];
 }
 
-const PRICING_PLANS: PricingPlan[] = [
+const OTT_PRICING_PLANS: PricingPlan[] = [
   {
-    id: 'free',
-    tierRank: 0,
-    name: 'Neural Free',
-    tagline: 'Essential AI streaming & teaser filmmaking for enthusiasts',
-    monthlyPrice: 0,
-    annualMonthlyPrice: 0,
-    credits: 50,
-    screens: 1,
+    id: 'plan_basic',
+    name: 'Basic with Ads',
+    tagline: 'Great entertainment value with minimal commercial breaks in crisp Full HD',
+    monthlyPrice: 6.99,
+    annualMonthlyPrice: 5.59,
+    screens: 2,
     quality: '1080p Full HD',
-    audio: 'Stereo 2.0',
+    audio: 'Stereo Sound',
+    downloads: false,
     features: [
-      'Access to curated free AI films & series',
-      '1080p Full HD streaming with standard buffer',
-      '1 concurrent streaming device',
-      '50 monthly GPU creation credits',
-      'Community script-to-video generator (10s clips)',
-      'Ad-supported experience'
+      'Full catalog of movies, TV shows, and documentaries',
+      'Watch on phone, tablet, laptop, and smart TV',
+      '2 simultaneous streaming devices',
+      'Full HD 1080p resolution',
+      'Cancel online anytime with no penalty'
     ]
   },
   {
-    id: 'pro',
-    tierRank: 1,
-    name: 'Neural Pro',
-    tagline: 'Unrestricted 4K cinema and regular generative directing',
-    monthlyPrice: 14.99,
-    annualMonthlyPrice: 11.99,
-    credits: 1000,
-    screens: 4,
-    quality: '4K Ultra HD @ 60 FPS',
-    audio: 'Dolby Atmos 5.1 Surround',
+    id: 'plan_standard',
+    name: 'Standard Full HD',
+    tagline: 'Unrestricted ad-free cinema with offline downloads for travel',
+    monthlyPrice: 13.99,
+    annualMonthlyPrice: 11.19,
+    screens: 2,
+    quality: '1080p Full HD',
+    audio: '5.1 Surround Sound',
+    downloads: true,
     isPopular: true,
     badge: 'MOST POPULAR',
     features: [
-      'Unlimited 4K Ultra HD & 60 FPS streaming',
-      '100% Ad-free cinema immersion',
-      '4 concurrent streaming screens',
-      '1,000 monthly GPU render credits',
-      'Access to OpenAI Sora 4K & Runway Gen-3 engines',
-      'Offline video downloads on 4 devices',
-      'Priority streaming queue with zero lag',
-      'Suno Neural multi-stem spatial soundtrack'
+      'Unlimited 100% ad-free movies and series',
+      'Full HD 1080p streaming across all displays',
+      'Download up to 100 titles to watch offline',
+      '2 simultaneous streaming devices',
+      'Spatial 5.1 surround sound audio',
+      'Personalized family profiles'
     ]
   },
   {
-    id: 'director',
-    tierRank: 2,
-    name: 'Studio Director',
-    tagline: 'High-end production suite for indie filmmakers & anime studios',
-    monthlyPrice: 39.99,
-    annualMonthlyPrice: 31.99,
-    credits: 5000,
-    screens: 8,
-    quality: '4K HDR + 8K Master Render',
-    audio: 'Dolby Atmos + Binaural Stems',
-    badge: 'STUDIO GRADE',
+    id: 'plan_premium',
+    name: 'Premium 4K HDR',
+    tagline: 'The ultimate cinematic immersion with 4K Ultra HD, Dolby Vision, and Dolby Atmos',
+    monthlyPrice: 19.99,
+    annualMonthlyPrice: 15.99,
+    screens: 4,
+    quality: '4K Ultra HD + HDR10 / Dolby Vision',
+    audio: 'Dolby Atmos Spatial Audio',
+    downloads: true,
+    badge: 'ULTIMATE CINEMA',
     features: [
-      'Everything in Neural Pro plan',
-      '5,000 monthly GPU render credits',
-      '8 concurrent streaming screens',
-      'Custom LoRA persona training (5 slots)',
-      'Full commercial monetization & distribution rights',
-      'Export multi-layer ProRes & Suno audio stems',
-      'Prompt node graph exports & batch rendering',
-      'Exclusive access to beta diffusion models'
+      'Breathtaking 4K Ultra HD & Dolby Vision picture quality',
+      'Immersive Dolby Atmos spatial audio soundstage',
+      'Watch on 4 supported devices simultaneously',
+      'Download on up to 6 supported devices',
+      'Unlimited ad-free movies, series, and live specials',
+      'First access to new AIPHLIX Original releases'
     ]
-  },
-  {
-    id: 'enterprise',
-    tierRank: 3,
-    name: 'Quantum Enterprise',
-    tagline: 'Dedicated cloud clusters & custom AI pipelines for studios',
-    monthlyPrice: 199.99,
-    annualMonthlyPrice: 159.99,
-    credits: 25000,
-    screens: 99,
-    quality: '8K Master + ProRes 4444 XQ',
-    audio: 'Dolby Atmos 7.1.4 Master',
-    badge: 'DEDICATED CLUSTER',
-    features: [
-      'Dedicated private GPU render cluster node',
-      '25,000 monthly GPU render credits',
-      'Unlimited concurrent streaming screens',
-      'Unlimited custom LoRA character models',
-      'White-label OTT streaming channel support',
-      'Direct REST & WebSocket Render API access',
-      'Custom LLM script fine-tuning',
-      '24/7 dedicated solutions architect & SLA'
-    ]
-  }
-];
-
-const COMPARISON_CATEGORIES = [
-  {
-    category: 'Streaming & Cinema Experience',
-    features: [
-      { name: 'Video Resolution', free: '1080p HD', pro: '4K Ultra HD @ 60 FPS', director: '4K HDR / 8K Master', enterprise: '8K ProRes XQ' },
-      { name: 'Audio Output', free: 'Stereo 2.0', pro: 'Dolby Atmos 5.1', director: 'Dolby Atmos Stems', enterprise: '7.1.4 Master Stems' },
-      { name: 'Concurrent Screens', free: '1 Device', pro: '4 Devices', director: '8 Devices', enterprise: 'Unlimited' },
-      { name: 'Ad-Free Playback', free: false, pro: true, director: true, enterprise: true },
-      { name: 'Offline Downloads', free: false, pro: '4 Devices', director: '8 Devices', enterprise: 'Unlimited' },
-      { name: 'Early Access AI Premieres', free: false, pro: true, director: true, enterprise: true }
-    ]
-  },
-  {
-    category: 'AI Filmmaking & Creator Studio',
-    features: [
-      { name: 'Monthly Render Credits', free: '50 Credits', pro: '1,000 Credits', director: '5,000 Credits', enterprise: '25,000 Credits' },
-      { name: 'Video Diffusion Engines', free: 'Basic Flux/Pika', pro: 'OpenAI Sora + Gen-3', director: 'All Engines + Beta', enterprise: 'Custom Fine-Tuned' },
-      { name: 'Custom Character LoRAs', free: 'None', pro: '1 Slot', director: '5 Slots', enterprise: 'Unlimited Slots' },
-      { name: 'Max Scene Clip Length', free: '10 seconds', pro: '30 seconds', director: '60 seconds', enterprise: 'Unlimited' },
-      { name: 'Commercial Rights', free: false, pro: 'Non-commercial', director: 'Full Commercial', enterprise: 'Full Studio IP' },
-      { name: 'Prompt & Node Export', free: false, pro: false, director: true, enterprise: true }
-    ]
-  },
-  {
-    category: 'Support & Infrastructure',
-    features: [
-      { name: 'Render Queue Priority', free: 'Standard', pro: 'High Priority', director: 'Ultra Fast-Lane', enterprise: 'Dedicated Node' },
-      { name: 'Developer REST API', free: false, pro: false, director: 'Basic Rate Limit', enterprise: 'Full API Access' },
-      { name: 'Customer Support', free: 'Community Discord', pro: 'Priority Email', director: 'Dedicated Discord', enterprise: '24/7 Phone & SLA' }
-    ]
-  }
-];
-
-const FAQS = [
-  {
-    q: 'How do GPU Render Credits work?',
-    a: 'Each generation action in the AI Creator Studio utilizes render credits based on model complexity and clip duration. For example, a 5-second Sora 4K sequence costs ~10 credits. Credits refresh on the first day of each billing cycle.'
-  },
-  {
-    q: 'Can I switch or cancel my plan at any time?',
-    a: 'Yes, absolutely! You can upgrade, downgrade, or cancel your subscription at any time with a single click in your Account Settings. If you cancel, your benefits continue until the end of your billing cycle.'
-  },
-  {
-    q: 'Who owns the intellectual property of the films I create?',
-    a: 'On the Studio Director and Quantum Enterprise plans, you retain 100% full commercial ownership and licensing rights of all synthetic characters, script lore, audio stems, and rendered media.'
-  },
-  {
-    q: 'What happens if I exhaust my monthly GPU credits?',
-    a: 'You can still stream unlimited cinema without restriction! If you need more creation credits before your monthly refresh, you can purchase instant top-up bundles in the AI Creator Studio starting at $5 for 250 credits.'
-  },
-  {
-    q: 'Which video diffusion models are supported?',
-    a: 'AIflix natively integrates OpenAI Sora 4K Ultra, Runway Gen-3 Alpha, Flux.1 Pro, Suno Neural V3 audio synthesis, and ElevenLabs dynamic voice casting engines.'
   }
 ];
 
@@ -195,516 +101,290 @@ export const PricingPage: React.FC = () => {
   const { user, updateProfile } = useAuthStore();
   const { addToast } = useToastStore();
 
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual');
-  const [selectedPlanId, setSelectedPlanId] = useState<string>('pro');
-  const [selectedPlanForCheckout, setSelectedPlanForCheckout] = useState<PricingPlan | null>(null);
+  const [isAnnual, setIsAnnual] = useState<boolean>(false);
+  const [selectedPlan, setSelectedPlan] = useState<PricingPlan>(OTT_PRICING_PLANS[1]);
+  const [showCheckoutModal, setShowCheckoutModal] = useState<boolean>(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-  const [couponCode, setCouponCode] = useState<string>('');
-  const [discountPercent, setDiscountPercent] = useState<number>(0);
-  const [isProcessingCheckout, setIsProcessingCheckout] = useState<boolean>(false);
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'apple' | 'google' | 'crypto'>('card');
+  const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
-  // Match current plan from user state
-  const currentUserPlanRank = (() => {
-    if (user.subscriptionPlan === 'Neural Free' || user.subscriptionPlan === 'Free Trial') return 0;
-    if (user.subscriptionPlan === 'Neural Pro' || user.subscriptionPlan === 'Standard AI' || user.subscriptionPlan === 'Ultra Cinema 4K') return 1;
-    if (user.subscriptionPlan === 'Studio Director' || user.subscriptionPlan === 'Creator Pro') return 2;
-    if (user.subscriptionPlan === 'Quantum Enterprise') return 3;
-    return 1;
-  })();
-
-  const isCurrentPlan = (plan: PricingPlan) => {
-    return user.subscriptionPlan === plan.name || (plan.id === 'pro' && user.subscriptionPlan === 'Ultra Cinema 4K');
-  };
-
-  const getCtaLabel = (plan: PricingPlan) => {
-    if (isCurrentPlan(plan)) {
-      return 'Active Subscription';
-    }
-    if (plan.tierRank > currentUserPlanRank) {
-      return plan.id === 'pro' ? 'Start 7-Day Free Trial' : `Upgrade to ${plan.name}`;
-    }
-    if (plan.tierRank < currentUserRank()) {
-      return `Downgrade to ${plan.name}`;
-    }
-    return `Select ${plan.name}`;
-  };
-
-  function currentUserRank() {
-    return currentUserPlanRank;
-  }
-
-  const handleApplyCoupon = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (couponCode.toUpperCase() === 'AIFLIX20') {
-      setDiscountPercent(20);
-      addToast({
-        title: 'Coupon Applied!',
-        description: '20% lifetime discount applied to checkout.',
-        type: 'success'
-      });
-    } else {
-      addToast({
-        title: 'Invalid Coupon',
-        description: 'Try coupon code "AIFLIX20" for 20% off.',
-        type: 'error'
-      });
-    }
+  const handleSubscribe = (plan: PricingPlan) => {
+    setSelectedPlan(plan);
+    setShowCheckoutModal(true);
   };
 
   const handleConfirmSubscription = () => {
-    if (!selectedPlanForCheckout) return;
-
-    setIsProcessingCheckout(true);
+    setIsProcessing(true);
     setTimeout(() => {
       updateProfile({
-        subscriptionPlan: selectedPlanForCheckout.name as any,
-        planStatus: 'active',
-        aiCredits: selectedPlanForCheckout.credits,
-        maxCredits: selectedPlanForCheckout.credits
+        subscriptionPlan: selectedPlan.name
       });
-
-      setIsProcessingCheckout(false);
-      const updatedName = selectedPlanForCheckout.name;
-      setSelectedPlanForCheckout(null);
-
+      setIsProcessing(false);
+      setShowCheckoutModal(false);
       addToast({
-        title: 'Subscription Activated!',
-        description: `You are now active on ${updatedName}. ${selectedPlanForCheckout.credits} GPU credits refreshed!`,
+        title: 'Plan Updated Successfully',
+        description: `You are now subscribed to ${selectedPlan.name}.`,
         type: 'success'
       });
-    }, 900);
+    }, 1000);
   };
 
+  const faqs = [
+    {
+      q: 'What is AIPHLIX and how does it work?',
+      a: 'AIPHLIX is a premium cinema and television streaming service offering thousands of blockbuster movies, award-winning series, and original productions across all your devices.'
+    },
+    {
+      q: 'How does the billing cycle work?',
+      a: 'Subscriptions are billed on a monthly or annual basis depending on your preference. You can switch plans or cancel online anytime with zero cancellation fees.'
+    },
+    {
+      q: 'Can I download movies to watch offline?',
+      a: 'Yes! Both Standard and Premium plans allow you to download movies and TV episodes directly to your iOS, Android, or tablet devices for offline travel.'
+    },
+    {
+      q: 'Which devices can I stream on?',
+      a: 'AIPHLIX is available on Smart TVs, Apple TV, Amazon Fire Stick, Chromecast, PlayStation, Xbox, iOS, Android, and all modern desktop web browsers.'
+    }
+  ];
+
   return (
-    <div className="min-h-screen bg-[#07080e] pt-28 pb-28 text-slate-100 overflow-x-hidden">
-      {/* 1. HERO HEADER & BILLING TOGGLE */}
-      <div className="max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 text-center space-y-6">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-950/60 border border-purple-500/30 text-xs font-bold text-cyan-300">
-          <Sparkles className="w-3.5 h-3.5" /> Next-Generation AI Cinema & Directing Subscriptions
-        </div>
+    <div className="min-h-screen bg-[#06070a] pt-28 pb-28 text-slate-100 overflow-x-hidden">
+      <div className="max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 space-y-12">
+        {/* 1. HEADER & ANNUAL TOGGLE */}
+        <div className="text-center max-w-3xl mx-auto space-y-4">
+          <Badge variant="cyan" size="md">
+            Flexible Plans. Cancel Anytime.
+          </Badge>
 
-        <div className="space-y-3 max-w-3xl mx-auto">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight font-display">
-            Direct the Future. <br />
-            <span className="gradient-aiflix-text">Stream in 4K Ultra HD.</span>
+          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight font-display">
+            Choose the Perfect Streaming Plan
           </h1>
-          <p className="text-xs sm:text-sm md:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-            Choose the subscription plan that fits your viewing and generative filmmaking ambitions. Switch or cancel anytime.
+
+          <p className="text-sm sm:text-base text-slate-300">
+            Stream unlimited movies and series in 4K Ultra HD with Dolby Atmos audio.
           </p>
+
+          {/* Monthly vs Annual Toggle */}
+          <div className="pt-3 inline-flex items-center gap-3 p-1.5 rounded-2xl bg-[#12141e] border border-white/10 shadow-lg">
+            <button
+              onClick={() => setIsAnnual(false)}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                !isAnnual ? 'bg-white text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Monthly Billing
+            </button>
+            <button
+              onClick={() => setIsAnnual(true)}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                isAnnual ? 'bg-white text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <span>Annual Billing</span>
+              <span className="px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-extrabold">
+                SAVE 20%
+              </span>
+            </button>
+          </div>
         </div>
 
-        {/* Billing Cycle Switcher */}
-        <div className="inline-flex items-center gap-2 p-1.5 bg-[#0e1224] rounded-2xl border border-purple-500/30 shadow-xl">
-          <button
-            onClick={() => setBillingCycle('monthly')}
-            className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-              billingCycle === 'monthly'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-950'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Monthly Billing
-          </button>
-
-          <button
-            onClick={() => setBillingCycle('annual')}
-            className={`flex items-center gap-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-              billingCycle === 'annual'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-950'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <span>Annual Billing</span>
-            <span className="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wide">
-              Save 20% + 2 Mo Free
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* 2. SUBSCRIPTION CARDS GRID (WITH SELECTED PLAN STATE) */}
-      <div className="max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 mt-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {PRICING_PLANS.map((plan) => {
-            const isCurrent = isCurrentPlan(plan);
-            const isSelected = selectedPlanId === plan.id;
-            const price = billingCycle === 'annual' ? plan.annualMonthlyPrice : plan.monthlyPrice;
-            const ctaLabel = getCtaLabel(plan);
+        {/* 2. PRICING CARDS */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
+          {OTT_PRICING_PLANS.map((plan) => {
+            const price = isAnnual ? plan.annualMonthlyPrice : plan.monthlyPrice;
+            const isCurrent = user.subscriptionPlan === plan.name;
 
             return (
               <div
                 key={plan.id}
-                onClick={() => setSelectedPlanId(plan.id)}
-                className={`relative rounded-3xl flex flex-col justify-between p-6 sm:p-7 transition-all duration-300 cursor-pointer ${
-                  isCurrent
-                    ? 'bg-gradient-to-b from-[#161c38] to-[#0d1020] border-2 border-emerald-400 shadow-2xl shadow-emerald-950/50 scale-100 lg:scale-105 z-10 ring-2 ring-emerald-400/30'
-                    : isSelected
-                    ? 'bg-gradient-to-b from-[#141830] to-[#0d1020] border-2 border-cyan-400 shadow-2xl shadow-cyan-950/60 scale-100 lg:scale-105 z-10 ring-2 ring-cyan-400/30'
-                    : plan.isPopular
-                    ? 'bg-gradient-to-b from-[#101428] to-[#0d1020] border border-purple-500/50 hover:border-cyan-400'
-                    : 'bg-[#0e1224]/80 hover:bg-[#12162c] border border-purple-500/30 hover:border-purple-500/60'
+                className={`relative rounded-3xl p-6 lg:p-8 flex flex-col justify-between space-y-6 transition-all duration-300 ${
+                  plan.isPopular
+                    ? 'bg-[#12141e] border-2 border-cyan-400 shadow-2xl shadow-cyan-950/40 md:-translate-y-2'
+                    : 'bg-[#0e1019] border border-white/10 hover:border-white/20'
                 }`}
               >
-                {/* Badge Tag */}
-                {isCurrent ? (
-                  <div className="absolute -top-3.5 inset-x-0 flex justify-center">
-                    <span className="px-3.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-950/80 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" /> ACTIVE SUBSCRIPTION
-                    </span>
+                {plan.badge && (
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-lg">
+                    {plan.badge}
                   </div>
-                ) : plan.badge ? (
-                  <div className="absolute -top-3.5 inset-x-0 flex justify-center">
-                    <span
-                      className={`px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow-lg ${
-                        plan.isPopular
-                          ? 'bg-cyan-400 text-slate-950 shadow-cyan-950/80'
-                          : 'bg-purple-600 text-white shadow-purple-950/80'
-                      }`}
-                    >
-                      {plan.badge}
-                    </span>
-                  </div>
-                ) : null}
+                )}
 
                 <div className="space-y-4">
-                  {/* Plan Name & Tagline */}
                   <div>
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xl font-extrabold text-white flex items-center gap-2">
-                        {plan.name}
-                      </h3>
-                      {isSelected && !isCurrent && (
-                        <Badge variant="cyan" size="xs">Selected</Badge>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-400 mt-1 min-h-[32px] leading-relaxed">
-                      {plan.tagline}
-                    </p>
+                    <h3 className="text-xl font-extrabold text-white">{plan.name}</h3>
+                    <p className="text-xs text-slate-400 mt-1 leading-relaxed">{plan.tagline}</p>
                   </div>
 
-                  {/* Price */}
-                  <div className="py-2 border-y border-purple-500/20">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl sm:text-4xl font-extrabold text-white font-mono">
-                        ${price.toFixed(2)}
-                      </span>
-                      <span className="text-xs text-slate-400 font-semibold">
-                        / month {billingCycle === 'annual' && plan.monthlyPrice > 0 && <span className="text-[10px] text-emerald-400 block sm:inline">(billed annually)</span>}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 mt-2 text-[11px] text-cyan-300 font-semibold">
-                      <Zap className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>{plan.credits.toLocaleString()} GPU Render Credits/mo</span>
-                    </div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-3xl sm:text-4xl font-black text-white font-mono">${price.toFixed(2)}</span>
+                    <span className="text-xs text-slate-400 font-semibold">/ month</span>
                   </div>
 
-                  {/* Highlights Spec Pills */}
-                  <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
-                    <div className="p-2 rounded-xl bg-[#080a14] border border-purple-500/20 text-slate-300 flex items-center gap-1.5 truncate">
-                      <Tv className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                      <span className="truncate">{plan.screens} {plan.screens === 1 ? 'Screen' : 'Screens'}</span>
+                  <div className="space-y-2.5 pt-2 border-t border-white/10 text-xs">
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span className="text-slate-400">Video Quality:</span>
+                      <span className="font-bold text-white font-mono">{plan.quality}</span>
                     </div>
-                    <div className="p-2 rounded-xl bg-[#080a14] border border-purple-500/20 text-slate-300 flex items-center gap-1.5 truncate">
-                      <Film className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                      <span className="truncate">{plan.quality.split(' ')[0]}</span>
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span className="text-slate-400">Screens at once:</span>
+                      <span className="font-bold text-white font-mono">{plan.screens}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span className="text-slate-400">Audio Format:</span>
+                      <span className="font-bold text-white font-mono">{plan.audio}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-slate-300">
+                      <span className="text-slate-400">Downloads:</span>
+                      <span className="font-bold text-white font-mono">{plan.downloads ? 'Supported' : 'No'}</span>
                     </div>
                   </div>
 
-                  {/* Feature Checklist */}
-                  <div className="space-y-2.5 pt-2">
-                    <div className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
-                      Included Features:
-                    </div>
-                    {plan.features.map((feat, i) => (
-                      <div key={i} className="flex items-start gap-2 text-xs text-slate-300">
+                  <div className="space-y-2 pt-2 border-t border-white/10 text-xs">
+                    <div className="font-bold text-slate-300 uppercase text-[10px] tracking-wider">Features Included:</div>
+                    {plan.features.map((f, i) => (
+                      <div key={i} className="flex items-start gap-2 text-slate-300">
                         <Check className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                        <span className="leading-snug">{feat}</span>
+                        <span>{f}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Card CTA Action */}
-                <div className="pt-6">
-                  <Button
-                    size="md"
-                    variant={isCurrent ? 'secondary' : isSelected ? 'cyan' : plan.isPopular ? 'cyan' : 'primary'}
-                    disabled={isCurrent}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (plan.id === 'enterprise') {
-                        navigate('/creator');
-                      } else {
-                        setSelectedPlanForCheckout(plan);
-                      }
-                    }}
-                    className="w-full justify-center font-bold shadow-lg"
-                    leftIcon={isCurrent ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : undefined}
-                    rightIcon={!isCurrent ? <ArrowRight className="w-4 h-4" /> : undefined}
-                  >
-                    {ctaLabel}
-                  </Button>
-                </div>
+                <Button
+                  size="md"
+                  variant={plan.isPopular ? 'primary' : 'secondary'}
+                  onClick={() => handleSubscribe(plan)}
+                  className="w-full justify-center font-bold"
+                  disabled={isCurrent}
+                >
+                  {isCurrent ? 'Current Active Plan' : `Select ${plan.name}`}
+                </Button>
               </div>
             );
           })}
         </div>
-      </div>
 
-      {/* 3. DETAILED FEATURE COMPARISON TABLE */}
-      <div className="max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 mt-24 space-y-6">
-        <div className="text-center space-y-2">
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight font-display">
-            Plan Feature Matrix
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Compare all streaming, GPU compute, and studio rendering specifications side-by-side
-          </p>
-        </div>
+        {/* 3. FEATURE COMPARISON TABLE */}
+        <div className="max-w-5xl mx-auto p-6 sm:p-8 rounded-3xl bg-[#12141e] border border-white/10 shadow-2xl space-y-6">
+          <h3 className="text-xl font-extrabold text-white text-center">Full Plan Comparison</h3>
 
-        <div className="overflow-x-auto rounded-3xl bg-[#0e1224]/80 border border-purple-500/30 shadow-2xl">
-          <table className="w-full text-left border-collapse min-w-[700px]">
-            <thead>
-              <tr className="border-b border-purple-500/20 bg-[#080a14]">
-                <th className="p-4 sm:p-5 text-sm font-extrabold text-white w-1/3">Features & Tools</th>
-                <th className="p-4 sm:p-5 text-xs font-extrabold text-slate-300 text-center">Neural Free</th>
-                <th className="p-4 sm:p-5 text-xs font-extrabold text-cyan-400 text-center bg-purple-950/30">Neural Pro</th>
-                <th className="p-4 sm:p-5 text-xs font-extrabold text-purple-300 text-center">Studio Director</th>
-                <th className="p-4 sm:p-5 text-xs font-extrabold text-amber-300 text-center">Enterprise</th>
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARISON_CATEGORIES.map((cat, idx) => (
-                <React.Fragment key={idx}>
-                  {/* Category Header Row */}
-                  <tr className="bg-[#12162c] border-t border-b border-purple-500/20">
-                    <td colSpan={5} className="px-5 py-2.5 text-xs font-extrabold text-cyan-300 uppercase tracking-wider">
-                      {cat.category}
-                    </td>
-                  </tr>
-
-                  {/* Feature Rows */}
-                  {cat.features.map((row, fIdx) => (
-                    <tr
-                      key={fIdx}
-                      className="border-b border-purple-500/10 hover:bg-[#141830] transition-colors"
-                    >
-                      <td className="p-4 sm:px-5 text-xs font-medium text-slate-200">
-                        {row.name}
-                      </td>
-
-                      {/* Free */}
-                      <td className="p-4 text-xs text-center font-mono text-slate-400">
-                        {typeof row.free === 'boolean' ? (
-                          row.free ? <Check className="w-4 h-4 text-emerald-400 mx-auto" /> : <X className="w-4 h-4 text-slate-600 mx-auto" />
-                        ) : (
-                          row.free
-                        )}
-                      </td>
-
-                      {/* Pro */}
-                      <td className="p-4 text-xs text-center font-mono text-cyan-300 font-bold bg-purple-950/20">
-                        {typeof row.pro === 'boolean' ? (
-                          row.pro ? <Check className="w-4 h-4 text-cyan-400 mx-auto" /> : <X className="w-4 h-4 text-slate-600 mx-auto" />
-                        ) : (
-                          row.pro
-                        )}
-                      </td>
-
-                      {/* Director */}
-                      <td className="p-4 text-xs text-center font-mono text-purple-300 font-bold">
-                        {typeof row.director === 'boolean' ? (
-                          row.director ? <Check className="w-4 h-4 text-purple-400 mx-auto" /> : <X className="w-4 h-4 text-slate-600 mx-auto" />
-                        ) : (
-                          row.director
-                        )}
-                      </td>
-
-                      {/* Enterprise */}
-                      <td className="p-4 text-xs text-center font-mono text-amber-300 font-bold">
-                        {typeof row.enterprise === 'boolean' ? (
-                          row.enterprise ? <Check className="w-4 h-4 text-amber-400 mx-auto" /> : <X className="w-4 h-4 text-slate-600 mx-auto" />
-                        ) : (
-                          row.enterprise
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </React.Fragment>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* 4. FAQ ACCORDION SECTION */}
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 mt-24 space-y-6">
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-1.5 text-xs text-purple-400 font-bold uppercase tracking-wider">
-            <HelpCircle className="w-4 h-4" /> Frequently Answered Questions
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead>
+                <tr className="border-b border-white/10 text-slate-400 uppercase text-[10px]">
+                  <th className="py-3 px-4">Feature</th>
+                  <th className="py-3 px-4 text-center">Basic</th>
+                  <th className="py-3 px-4 text-center text-cyan-400">Standard</th>
+                  <th className="py-3 px-4 text-center text-amber-400">Premium</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-slate-300">
+                <tr>
+                  <td className="py-3 px-4 font-semibold text-white">Monthly Price</td>
+                  <td className="py-3 px-4 text-center font-mono">$6.99</td>
+                  <td className="py-3 px-4 text-center font-mono font-bold text-cyan-300">$13.99</td>
+                  <td className="py-3 px-4 text-center font-mono font-bold text-amber-300">$19.99</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-semibold text-white">Video Quality</td>
+                  <td className="py-3 px-4 text-center">1080p HD</td>
+                  <td className="py-3 px-4 text-center text-white">1080p Full HD</td>
+                  <td className="py-3 px-4 text-center text-white font-bold">4K UHD + HDR</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-semibold text-white">Ad-Free Viewing</td>
+                  <td className="py-3 px-4 text-center text-slate-500"><X className="w-4 h-4 mx-auto" /></td>
+                  <td className="py-3 px-4 text-center text-emerald-400"><Check className="w-4 h-4 mx-auto" /></td>
+                  <td className="py-3 px-4 text-center text-emerald-400"><Check className="w-4 h-4 mx-auto" /></td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-semibold text-white">Simultaneous Screens</td>
+                  <td className="py-3 px-4 text-center font-mono">2</td>
+                  <td className="py-3 px-4 text-center font-mono">2</td>
+                  <td className="py-3 px-4 text-center font-mono font-bold">4</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-semibold text-white">Dolby Atmos Audio</td>
+                  <td className="py-3 px-4 text-center text-slate-500"><X className="w-4 h-4 mx-auto" /></td>
+                  <td className="py-3 px-4 text-center text-slate-500"><X className="w-4 h-4 mx-auto" /></td>
+                  <td className="py-3 px-4 text-center text-emerald-400"><Check className="w-4 h-4 mx-auto" /></td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-semibold text-white">Offline Downloads</td>
+                  <td className="py-3 px-4 text-center text-slate-500"><X className="w-4 h-4 mx-auto" /></td>
+                  <td className="py-3 px-4 text-center text-emerald-400"><Check className="w-4 h-4 mx-auto" /></td>
+                  <td className="py-3 px-4 text-center text-emerald-400"><Check className="w-4 h-4 mx-auto" /></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight font-display">
-            Got Questions? We’ve Got Answers.
-          </h2>
         </div>
 
-        <div className="space-y-3 pt-4">
-          {FAQS.map((faq, i) => {
-            const isOpen = openFaqIndex === i;
-            return (
+        {/* 4. FAQ ACCORDION */}
+        <div className="max-w-3xl mx-auto space-y-4">
+          <h3 className="text-xl font-extrabold text-white text-center">Frequently Asked Questions</h3>
+          <div className="space-y-2.5">
+            {faqs.map((faq, i) => (
               <div
                 key={i}
-                className="rounded-2xl bg-[#0e1224]/80 border border-purple-500/25 overflow-hidden transition-all shadow-md"
+                className="p-4 rounded-2xl bg-[#12141e] border border-white/10 cursor-pointer"
+                onClick={() => setOpenFaqIndex(openFaqIndex === i ? null : i)}
               >
-                <button
-                  onClick={() => setOpenFaqIndex(isOpen ? null : i)}
-                  className="w-full flex items-center justify-between p-4 sm:p-5 text-left text-xs sm:text-sm font-bold text-white hover:text-cyan-300 transition-colors cursor-pointer"
-                >
+                <div className="flex items-center justify-between font-bold text-xs sm:text-sm text-white">
                   <span>{faq.q}</span>
-                  {isOpen ? (
-                    <ChevronUp className="w-4 h-4 text-cyan-400 shrink-0 ml-2" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-2" />
-                  )}
-                </button>
-
-                {isOpen && (
-                  <div className="px-4 pb-5 sm:px-5 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-purple-500/10 pt-3 animate-in fade-in duration-150">
+                  {openFaqIndex === i ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                </div>
+                {openFaqIndex === i && (
+                  <p className="text-xs text-slate-300 leading-relaxed mt-2.5 pt-2.5 border-t border-white/10">
                     {faq.a}
-                  </div>
+                  </p>
                 )}
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* 5. CHECKOUT / UPGRADE MODAL */}
+      {/* CHECKOUT MODAL */}
       <Modal
-        isOpen={!!selectedPlanForCheckout}
-        onClose={() => setSelectedPlanForCheckout(null)}
-        title={
-          <div className="flex items-center gap-2">
-            <Crown className="w-5 h-5 text-cyan-400" />
-            <span>Complete Subscription to {selectedPlanForCheckout?.name}</span>
-          </div>
-        }
-        maxWidth="lg"
+        isOpen={showCheckoutModal}
+        onClose={() => setShowCheckoutModal(false)}
+        title={`Confirm Subscription — ${selectedPlan.name}`}
+        maxWidth="md"
       >
-        {selectedPlanForCheckout && (
-          <div className="space-y-5">
-            {/* Plan Summary Header */}
-            <div className="p-4 rounded-2xl bg-[#080a14] border border-purple-500/30 flex items-center justify-between">
-              <div>
-                <h4 className="text-sm font-bold text-white">{selectedPlanForCheckout.name}</h4>
-                <p className="text-xs text-slate-400">
-                  {billingCycle === 'annual' ? 'Annual Plan (20% Off)' : 'Monthly Plan'}
-                </p>
-                <div className="text-xs text-cyan-400 font-mono mt-1">
-                  +{selectedPlanForCheckout.credits.toLocaleString()} GPU Credits Included
-                </div>
-              </div>
-
-              <div className="text-right">
-                <div className="text-2xl font-extrabold text-white font-mono">
-                  $
-                  {(
-                    (billingCycle === 'annual'
-                      ? selectedPlanForCheckout.annualMonthlyPrice
-                      : selectedPlanForCheckout.monthlyPrice) * (1 - discountPercent / 100)
-                  ).toFixed(2)}
-                </div>
-                <div className="text-[11px] text-slate-400">/ month</div>
-              </div>
+        <div className="space-y-4 text-xs text-slate-300">
+          <div className="p-4 rounded-2xl bg-[#090a0f] border border-white/10 space-y-2">
+            <div className="flex justify-between font-bold text-white text-sm">
+              <span>{selectedPlan.name} ({isAnnual ? 'Annual' : 'Monthly'})</span>
+              <span className="font-mono text-cyan-300">
+                ${(isAnnual ? selectedPlan.annualMonthlyPrice * 12 : selectedPlan.monthlyPrice).toFixed(2)}
+              </span>
             </div>
-
-            {/* Payment Method Selector */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                Select Payment Method
-              </label>
-              <div className="grid grid-cols-4 gap-2">
-                {[
-                  { id: 'card', label: 'Credit Card', icon: <CreditCard className="w-4 h-4" /> },
-                  { id: 'apple', label: 'Apple Pay', icon: <span> Pay</span> },
-                  { id: 'google', label: 'Google Pay', icon: <span>G Pay</span> },
-                  { id: 'crypto', label: 'Solana/USDC', icon: <Cpu className="w-4 h-4" /> }
-                ].map((pm) => (
-                  <button
-                    key={pm.id}
-                    type="button"
-                    onClick={() => setPaymentMethod(pm.id as any)}
-                    className={`p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
-                      paymentMethod === pm.id
-                        ? 'bg-purple-600 text-white border-cyan-400 shadow-md'
-                        : 'bg-[#080a14] border-slate-800 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {pm.icon}
-                    <span className="text-[10px] truncate">{pm.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Coupon Code Input */}
-            <form onSubmit={handleApplyCoupon} className="flex gap-2">
-              <div className="relative flex-1">
-                <Gift className="w-4 h-4 text-purple-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  placeholder="Promo Code (Try 'AIFLIX20')"
-                  value={couponCode}
-                  onChange={(e) => setCouponCode(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#080a14] border border-purple-500/30 text-xs text-white uppercase placeholder-slate-500 focus:outline-hidden focus:border-cyan-400 font-mono"
-                />
-              </div>
-              <Button type="submit" size="sm" variant="outline">
-                Apply
-              </Button>
-            </form>
-
-            {/* Price Breakdown */}
-            <div className="p-3 rounded-xl bg-[#080a14] border border-slate-800 text-xs space-y-1.5 font-mono">
-              <div className="flex justify-between text-slate-400">
-                <span>Base Rate:</span>
-                <span>${(billingCycle === 'annual' ? selectedPlanForCheckout.annualMonthlyPrice : selectedPlanForCheckout.monthlyPrice).toFixed(2)}/mo</span>
-              </div>
-              {discountPercent > 0 && (
-                <div className="flex justify-between text-emerald-400">
-                  <span>Promo Discount ({discountPercent}%):</span>
-                  <span>-${((billingCycle === 'annual' ? selectedPlanForCheckout.annualMonthlyPrice : selectedPlanForCheckout.monthlyPrice) * 0.2).toFixed(2)}/mo</span>
-                </div>
-              )}
-              <div className="flex justify-between text-white font-bold border-t border-slate-800 pt-1.5">
-                <span>Total Due Today:</span>
-                <span className="text-cyan-300">
-                  ${((billingCycle === 'annual' ? selectedPlanForCheckout.annualMonthlyPrice * 12 : selectedPlanForCheckout.monthlyPrice) * (1 - discountPercent / 100)).toFixed(2)}
-                </span>
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="space-y-2 pt-2">
-              <Button
-                size="lg"
-                variant="cyan"
-                isLoading={isProcessingCheckout}
-                onClick={handleConfirmSubscription}
-                className="w-full justify-center font-bold shadow-lg shadow-cyan-950/70"
-                rightIcon={<Sparkles className="w-4 h-4" />}
-              >
-                {isProcessingCheckout ? 'Authorizing Neural Node...' : 'Confirm & Activate Subscription'}
-              </Button>
-
-              <p className="text-[10px] text-center text-slate-400">
-                🔒 256-bit SSL Encrypted • Instant Activation • Cancel Anytime
-              </p>
-            </div>
+            <p className="text-slate-400">Billed {isAnnual ? 'annually' : 'monthly'}. Cancel anytime in Account Settings.</p>
           </div>
-        )}
+
+          <div className="p-4 rounded-2xl bg-[#090a0f] border border-white/10 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <CreditCard className="w-4 h-4 text-cyan-400" />
+              <span className="font-bold text-white">Mastercard •••• 4242</span>
+            </div>
+            <Badge variant="green" size="xs">Ready</Badge>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <Button size="sm" variant="ghost" onClick={() => setShowCheckoutModal(false)}>
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={handleConfirmSubscription}
+              disabled={isProcessing}
+            >
+              {isProcessing ? 'Activating Plan...' : `Subscribe for $${(isAnnual ? selectedPlan.annualMonthlyPrice * 12 : selectedPlan.monthlyPrice).toFixed(2)}`}
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

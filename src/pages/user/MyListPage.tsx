@@ -5,17 +5,13 @@ import { useWatchlistStore } from '../../store/watchlistStore';
 import { useToastStore } from '../../store/toastStore';
 import { ContentCard } from '../../components/streaming/ContentCard';
 import { Button } from '../../components/common/Button';
-import { Badge } from '../../components/common/Badge';
 import { EmptyState } from '../../components/common/EmptyState';
 import { 
-  Heart, 
+  Bookmark, 
   Trash2, 
-  Sparkles, 
   Search, 
-  Filter, 
   Film, 
   Tv, 
-  ArrowUpDown, 
   SlidersHorizontal,
   Plus
 } from 'lucide-react';
@@ -26,7 +22,7 @@ export const MyListPage: React.FC = () => {
   const { addToast } = useToastStore();
 
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedFormat, setSelectedFormat] = useState<'all' | 'movie' | 'series' | 'ai_original'>('all');
+  const [selectedFormat, setSelectedFormat] = useState<'all' | 'movie' | 'series'>('all');
   const [sortBy, setSortBy] = useState<'recent' | 'match' | 'rating' | 'title'>('recent');
 
   // Resolve saved items from mock data
@@ -43,7 +39,6 @@ export const MyListPage: React.FC = () => {
         // Format filter
         if (selectedFormat === 'movie' && item.type !== 'movie') return false;
         if (selectedFormat === 'series' && item.type !== 'series') return false;
-        if (selectedFormat === 'ai_original' && !item.isAiOriginal) return false;
 
         // Search query
         if (searchQuery.trim()) {
@@ -75,131 +70,136 @@ export const MyListPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#07080e] pt-28 pb-28 text-slate-100 overflow-x-hidden">
+    <div className="min-h-screen bg-[#06070a] pt-28 pb-28 text-slate-100 overflow-x-hidden">
       <div className="max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 space-y-8">
         {/* 1. TOP HEADER & SUMMARY */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-[#0e1224]/90 border border-purple-500/30 shadow-2xl">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-[#12141e] border border-white/10 shadow-2xl">
           <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2.5 rounded-2xl bg-cyan-950/80 border border-cyan-500/30 text-cyan-400">
-                <Heart className="w-6 h-6 fill-current" />
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-2xl bg-white/10 text-cyan-400 border border-white/15">
+                <Bookmark className="w-6 h-6 fill-current" />
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-display flex items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-2">
                   My Watchlist
-                  <span className="px-2.5 py-0.5 rounded-full bg-purple-950 border border-purple-500/30 text-purple-300 text-xs font-mono font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-slate-300 text-xs font-mono font-bold">
                     {savedItems.length} Titles
                   </span>
                 </h1>
                 <p className="text-xs text-slate-400">
-                  Your personalized library of saved AI movies, web series, and indie productions
+                  Your personalized library of saved movies and series on AIPHLIX
                 </p>
               </div>
             </div>
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
             {savedItems.length > 0 && (
-              <Button
-                size="sm"
-                variant="outline"
+              <button
                 onClick={handleClearAll}
-                leftIcon={<Trash2 className="w-4 h-4 text-slate-400 hover:text-rose-400" />}
-                className="flex-1 sm:flex-initial justify-center"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-400 hover:text-white hover:bg-rose-950/40 border border-rose-500/20 transition-all cursor-pointer"
               >
-                Clear Entire List
-              </Button>
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Clear Watchlist</span>
+              </button>
             )}
-
             <Button
               size="sm"
-              variant="cyan"
+              variant="primary"
               onClick={() => navigate('/movies')}
               leftIcon={<Plus className="w-4 h-4" />}
-              className="flex-1 sm:flex-initial justify-center font-bold"
             >
               Browse Catalog
             </Button>
           </div>
         </div>
 
-        {/* 2. SEARCH & FILTER TOOLBAR */}
+        {/* 2. FILTER & SEARCH CONTROLS */}
         {savedItems.length > 0 && (
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 p-4 rounded-2xl bg-[#0e1224]/70 border border-purple-500/20">
-            {/* Format Filter Chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              {[
-                { id: 'all', label: 'All Formats', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
-                { id: 'movie', label: 'Movies Only', icon: <Film className="w-3.5 h-3.5" /> },
-                { id: 'series', label: 'Web Series', icon: <Tv className="w-3.5 h-3.5" /> },
-                { id: 'ai_original', label: 'AI Originals', icon: <Sparkles className="w-3.5 h-3.5 text-cyan-400" /> }
-              ].map((fmt) => (
-                <button
-                  key={fmt.id}
-                  onClick={() => setSelectedFormat(fmt.id as any)}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
-                    selectedFormat === fmt.id
-                      ? 'bg-purple-600 text-white shadow-md'
-                      : 'bg-[#080a14] border border-slate-800 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {fmt.icon}
-                  <span>{fmt.label}</span>
-                </button>
-              ))}
+          <div className="p-4 rounded-2xl bg-[#12141e] border border-white/10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+            {/* Search Input */}
+            <div className="relative flex-1 max-w-sm">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search saved titles..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-[#090a0f] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-cyan-400"
+              />
             </div>
 
-            {/* Search Input & Sort Dropdown */}
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1 sm:w-64">
-                <Search className="w-4 h-4 text-purple-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  placeholder="Filter saved titles..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-[#080a14] border border-purple-500/25 text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-cyan-400"
-                />
+            <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap justify-between md:justify-end">
+              {/* Format Filter Tabs */}
+              <div className="flex items-center gap-1 bg-[#090a0f] p-1 rounded-xl border border-white/10">
+                {[
+                  { id: 'all', label: 'All' },
+                  { id: 'movie', label: 'Movies' },
+                  { id: 'series', label: 'Series' }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setSelectedFormat(tab.id as any)}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      selectedFormat === tab.id
+                        ? 'bg-white text-slate-950 font-bold shadow-sm'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
 
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="px-3 py-1.5 rounded-xl bg-[#080a14] border border-purple-500/25 text-xs text-slate-300 font-semibold focus:outline-hidden cursor-pointer"
-              >
-                <option value="recent">Recently Added</option>
-                <option value="match">Highest Match %</option>
-                <option value="rating">Top Rated</option>
-                <option value="title">Title (A-Z)</option>
-              </select>
+              {/* Sort By Dropdown */}
+              <div className="flex items-center gap-1.5 bg-[#090a0f] border border-white/10 rounded-xl px-2.5 py-1.5">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                  className="bg-transparent text-xs text-slate-200 font-semibold focus:outline-hidden cursor-pointer"
+                >
+                  <option value="recent" className="bg-[#12141e] text-white">Recently Added</option>
+                  <option value="match" className="bg-[#12141e] text-white">Highest Match %</option>
+                  <option value="rating" className="bg-[#12141e] text-white">Top Rated</option>
+                  <option value="title" className="bg-[#12141e] text-white">Title (A-Z)</option>
+                </select>
+              </div>
             </div>
           </div>
         )}
 
-        {/* 3. SAVED TITLES GRID */}
-        {filteredItems.length === 0 ? (
-          <div className="py-20 bg-[#0e1224]/40 rounded-3xl border border-purple-500/20">
-            <EmptyState
-              icon={<Heart className="w-12 h-12 text-purple-400" />}
-              title="Your Watchlist is Empty"
-              description={
-                savedItems.length === 0
-                  ? "You haven't saved any AI movies or web series yet. Explore the generative catalog and bookmark titles for later."
-                  : "No saved titles match your search filter."
-              }
-              actionText="Discover AI Cinema"
-              onAction={() => navigate('/movies')}
-            />
-          </div>
+        {/* 3. 100% LANDSCAPE SAVED TITLES GRID */}
+        {savedItems.length === 0 ? (
+          <EmptyState
+            icon={<Bookmark className="w-12 h-12 text-slate-400" />}
+            title="Your Watchlist is Empty"
+            description="Explore our library of blockbuster movies and TV series, then click the '+' icon on any title to save it for later."
+            actionText="Discover Movies & Series"
+            onAction={() => navigate('/movies')}
+            className="py-20"
+          />
+        ) : filteredItems.length === 0 ? (
+          <EmptyState
+            icon={<Search className="w-10 h-10 text-slate-400" />}
+            title="No Saved Titles Match"
+            description="We couldn't find any saved titles matching your active filter criteria."
+            actionText="Clear Filters"
+            onAction={() => {
+              setSearchQuery('');
+              setSelectedFormat('all');
+            }}
+            className="py-16"
+          />
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5">
             {filteredItems.map((item) => (
-              <div key={item.id} className="relative group">
-                <ContentCard
-                  media={item}
-                  aspect="portrait"
-                />
+              <div
+                key={item.id}
+                className="w-[8rem] sm:w-[9.3rem] md:w-[10.6rem] lg:w-[12rem] xl:w-[13.3rem] 2xl:w-[14rem] max-w-[85vw] shrink-0"
+              >
+                <ContentCard media={item} />
               </div>
             ))}
           </div>

@@ -20,9 +20,9 @@ interface WatchlistState {
   isDownloaded: (mediaId: string) => boolean;
 }
 
-const STORAGE_MY_LIST = 'aiflix_watchlist_ids';
-const STORAGE_HISTORY = 'aiflix_watch_history';
-const STORAGE_DOWNLOADS = 'aiflix_downloads';
+const STORAGE_MY_LIST = 'aiphlix_watchlist_ids';
+const STORAGE_HISTORY = 'aiphlix_watch_history';
+const STORAGE_DOWNLOADS = 'aiphlix_downloads';
 
 const getInitialList = (): string[] => {
   try {
@@ -31,7 +31,7 @@ const getInitialList = (): string[] => {
   } catch (e) {
     console.error(e);
   }
-  return ['aif-001', 'aif-002', 'aif-003'];
+  return ['aip-001', 'aip-002', 'aip-005'];
 };
 
 const getInitialHistory = (): WatchHistoryItem[] => {
@@ -42,8 +42,8 @@ const getInitialHistory = (): WatchHistoryItem[] => {
     console.error(e);
   }
   return [
-    { mediaId: 'aif-001', progressSeconds: 3420, totalSeconds: 8280, percentage: 41, lastWatchedAt: '2 hours ago' },
-    { mediaId: 'aif-002', lastWatchedEpisodeId: 'ep-sm-101', progressSeconds: 1872, totalSeconds: 2880, percentage: 65, lastWatchedAt: 'Yesterday' }
+    { mediaId: 'aip-001', progressSeconds: 3420, totalSeconds: 7440, percentage: 46, lastWatchedAt: '2 hours ago' },
+    { mediaId: 'aip-002', lastWatchedEpisodeId: 'ep-sc-101', progressSeconds: 1540, totalSeconds: 3420, percentage: 45, lastWatchedAt: 'Yesterday' }
   ];
 };
 
@@ -57,12 +57,12 @@ const getInitialDownloads = (): DownloadItem[] => {
   return [
     {
       id: 'dl_01',
-      mediaId: 'aif-001',
-      title: 'Chronicles of Neo-Tokyo 2099',
-      posterUrl: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800&auto=format&fit=crop&q=80',
-      sizeBytes: 4831838208,
-      sizeFormatted: '4.5 GB',
-      quality: '4K',
+      mediaId: 'aip-002',
+      title: 'Severance Colony',
+      posterUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop&q=80',
+      sizeBytes: 4200000000,
+      sizeFormatted: '4.2 GB',
+      quality: '4K UHD',
       status: 'completed',
       progress: 100,
       downloadedAt: '2 days ago',
@@ -151,9 +151,9 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
       id: `dl_${Date.now()}`,
       mediaId: media.id,
       title: media.title,
-      posterUrl: media.posterUrl,
-      sizeBytes: quality === '4K' ? 4500000000 : 1800000000,
-      sizeFormatted: quality === '4K' ? '4.2 GB' : '1.8 GB',
+      posterUrl: media.landscapePosterUrl || media.backdropUrl,
+      sizeBytes: quality === '4K UHD' ? 4500000000 : 1800000000,
+      sizeFormatted: quality === '4K UHD' ? '4.2 GB' : '1.8 GB',
       quality,
       status: 'completed',
       progress: 100,
@@ -176,4 +176,3 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
     return get().downloads.some((d) => d.mediaId === mediaId && d.status === 'completed');
   }
 }));
-

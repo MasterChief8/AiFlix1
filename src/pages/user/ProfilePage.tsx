@@ -6,31 +6,23 @@ import { useToastStore } from '../../store/toastStore';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
-import { UserRole } from '../../types';
 import { 
   User, 
   Mail, 
-  ShieldCheck, 
   Crown, 
-  Zap, 
   Tv, 
-  Film, 
   Clock, 
   Download, 
-  Heart, 
+  Bookmark, 
   Edit3, 
-  Camera, 
   Plus, 
   CreditCard, 
   Smartphone, 
   Laptop, 
-  Monitor, 
   CheckCircle2, 
-  AlertCircle,
   LogOut,
   Settings,
-  Sparkles,
-  ArrowRight
+  Shield
 } from 'lucide-react';
 
 const PRESET_AVATARS = [
@@ -38,38 +30,28 @@ const PRESET_AVATARS = [
   'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=300&auto=format&fit=crop&q=80',
   'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80',
   'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=300&auto=format&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&auto=format&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=300&auto=format&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=300&auto=format&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=300&auto=format&fit=crop&q=80'
-];
-
-const CREDIT_TOPUP_BUNDLES = [
-  { id: 'b-250', credits: 250, price: 4.99, label: 'Starter Pack', bonus: '0% Bonus' },
-  { id: 'b-1000', credits: 1000, price: 16.99, label: 'Creator Pack', bonus: '+15% Bonus', popular: true },
-  { id: 'b-2500', credits: 2500, price: 34.99, label: 'Studio Master', bonus: '+25% Bonus' }
+  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&auto=format&fit=crop&q=80',
+  'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=300&auto=format&fit=crop&q=80'
 ];
 
 export const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
-  const { user, updateProfile, setRole, addCredits, logout } = useAuthStore();
+  const { user, updateProfile, addProfile, switchProfile, logout } = useAuthStore();
   const { myListIds, watchHistory, downloads } = useWatchlistStore();
   const { addToast } = useToastStore();
 
   const [isEditingName, setIsEditingName] = useState<boolean>(false);
   const [editedName, setEditedName] = useState<string>(user.name);
   const [showAvatarModal, setShowAvatarModal] = useState<boolean>(false);
-  const [customAvatarUrl, setCustomAvatarUrl] = useState<string>('');
-  const [showTopUpModal, setShowTopUpModal] = useState<boolean>(false);
-  const [showCancelModal, setShowCancelModal] = useState<boolean>(false);
-  const [selectedBundle, setSelectedBundle] = useState<string>('b-1000');
-  const [isProcessingTopUp, setIsProcessingTopUp] = useState<boolean>(false);
+  const [showAddProfileModal, setShowAddProfileModal] = useState<boolean>(false);
+  const [newProfileName, setNewProfileName] = useState<string>('');
+  const [newProfileIsKids, setNewProfileIsKids] = useState<boolean>(false);
 
   // Connected devices mock state
   const [devices, setDevices] = useState([
-    { id: 'dev-1', name: 'Chrome Browser (Windows 11)', type: 'desktop', location: 'Tokyo, Japan', lastActive: 'Active Now', isCurrent: true },
-    { id: 'dev-2', name: 'AIflix Smart Cinema TV 4K', type: 'tv', location: 'Living Room', lastActive: '2 hours ago' },
-    { id: 'dev-3', name: 'iPhone 16 Pro (Mobile App)', type: 'mobile', location: 'Tokyo, Japan', lastActive: 'Yesterday' }
+    { id: 'dev-1', name: 'Smart Cinema TV (Living Room)', type: 'tv', location: 'Home Network', lastActive: 'Active Now', isCurrent: true },
+    { id: 'dev-2', name: 'MacBook Pro 16" (Chrome)', type: 'desktop', location: 'Tokyo, Japan', lastActive: '2 hours ago' },
+    { id: 'dev-3', name: 'iPhone 16 Pro (AIPHLIX App)', type: 'mobile', location: 'Tokyo, Japan', lastActive: 'Yesterday' }
   ]);
 
   const handleSaveName = () => {
@@ -88,440 +70,277 @@ export const ProfilePage: React.FC = () => {
     setShowAvatarModal(false);
     addToast({
       title: 'Avatar Changed',
-      description: 'Your persona portrait has been updated.',
+      description: 'Your profile picture has been updated.',
       type: 'success'
     });
   };
 
-  const handleCustomAvatarSubmit = (e: React.FormEvent) => {
+  const handleCreateProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customAvatarUrl.trim()) return;
-    updateProfile({ avatar: customAvatarUrl.trim() });
-    setShowAvatarModal(false);
-    setCustomAvatarUrl('');
+    if (!newProfileName.trim()) return;
+    addProfile(newProfileName.trim(), newProfileIsKids);
+    setShowAddProfileModal(false);
+    setNewProfileName('');
+    setNewProfileIsKids(false);
     addToast({
-      title: 'Avatar Updated',
-      description: 'Custom portrait URL applied.',
+      title: 'Profile Created',
+      description: `"${newProfileName.trim()}" is now ready to stream.`,
       type: 'success'
     });
   };
 
-  const handleTopUpCredits = () => {
-    const bundle = CREDIT_TOPUP_BUNDLES.find((b) => b.id === selectedBundle);
-    if (!bundle) return;
-
-    setIsProcessingTopUp(true);
-    setTimeout(() => {
-      addCredits(bundle.credits);
-      setIsProcessingTopUp(false);
-      setShowTopUpModal(false);
-      addToast({
-        title: 'Credits Added!',
-        description: `Successfully added ${bundle.credits} GPU render credits to your account.`,
-        type: 'success'
-      });
-    }, 800);
-  };
-
-  const handleRemoveDevice = (deviceId: string) => {
-    setDevices((prev) => prev.filter((d) => d.id !== deviceId));
+  const handleSignOutDevice = (deviceId: string, devName: string) => {
+    setDevices(devices.filter((d) => d.id !== deviceId));
     addToast({
-      title: 'Device Disconnected',
-      description: 'The session has been terminated.',
+      title: 'Device Signed Out',
+      description: `"${devName}" was removed from your account.`,
       type: 'info'
     });
   };
-
-  const handleCancelSubscription = () => {
-    updateProfile({ planStatus: 'canceled' });
-    setShowCancelModal(false);
-    addToast({
-      title: 'Subscription Canceled',
-      description: 'Your plan will remain active until the end of the current billing cycle.',
-      type: 'info'
-    });
-  };
-
-  const handleLogout = () => {
-    logout();
-    addToast({
-      title: 'Logged Out',
-      description: 'You have been disconnected from the session.',
-      type: 'info'
-    });
-    navigate('/login');
-  };
-
-  const creditPercentage = Math.round((user.aiCredits / (user.maxCredits || 1000)) * 100);
 
   return (
-    <div className="min-h-screen bg-[#07080e] pt-28 pb-28 text-slate-100 overflow-x-hidden">
-      <div className="max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 space-y-8">
-        {/* 1. TOP PROFILE HEADER & ROLE SWITCHER */}
-        <div className="relative p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#12162e] via-[#0e1224] to-[#0a0d1a] border border-purple-500/30 shadow-2xl space-y-6">
+    <div className="min-h-screen bg-[#06070a] pt-28 pb-28 text-slate-100 overflow-x-hidden">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 md:px-12 space-y-8">
+        {/* 1. TOP PROFILE HEADER CARD */}
+        <div className="p-6 sm:p-8 md:p-10 rounded-3xl bg-[#12141e] border border-white/10 shadow-2xl space-y-6">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            {/* Left Avatar & Identity */}
-            <div className="flex items-center gap-4 sm:gap-6">
-              {/* Avatar with Hover Change Button */}
+            <div className="flex items-center gap-5">
+              {/* Avatar with click to change */}
               <div className="relative group cursor-pointer" onClick={() => setShowAvatarModal(true)}>
                 <img
                   src={user.avatar}
                   alt={user.name}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl object-cover border-2 border-purple-500/50 shadow-xl group-hover:border-cyan-400 transition-all"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-white/20 shadow-xl group-hover:opacity-80 transition-opacity"
                 />
-                <div className="absolute inset-0 bg-black/60 rounded-3xl opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-cyan-300 transition-opacity">
-                  <Camera className="w-5 h-5" />
-                  <span className="text-[10px] font-bold mt-1">Change</span>
+                <div className="absolute inset-0 rounded-2xl bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">
+                  Change
                 </div>
               </div>
 
-              {/* Name & Details */}
+              {/* Name & Account Details */}
               <div className="space-y-1">
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
                   {isEditingName ? (
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
                         value={editedName}
                         onChange={(e) => setEditedName(e.target.value)}
-                        className="px-3 py-1 rounded-xl bg-[#080a14] border border-cyan-400 text-sm text-white focus:outline-hidden"
+                        className="px-3 py-1 rounded-xl bg-[#090a0f] border border-white/20 text-white font-bold text-lg focus:outline-hidden focus:border-cyan-400"
+                        autoFocus
                       />
-                      <Button size="xs" variant="cyan" onClick={handleSaveName}>Save</Button>
-                      <button onClick={() => setIsEditingName(false)} className="text-xs text-slate-400 hover:text-white">Cancel</button>
+                      <Button size="xs" variant="primary" onClick={handleSaveName}>Save</Button>
+                      <Button size="xs" variant="ghost" onClick={() => setIsEditingName(false)}>Cancel</Button>
                     </div>
                   ) : (
-                    <>
-                      <h1 className="text-xl sm:text-3xl font-extrabold text-white font-display">
-                        {user.name}
-                      </h1>
+                    <div className="flex items-center gap-2">
+                      <h1 className="text-2xl sm:text-3xl font-black text-white">{user.name}</h1>
                       <button
                         onClick={() => {
                           setEditedName(user.name);
                           setIsEditingName(true);
                         }}
-                        className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-                        title="Edit Display Name"
+                        className="p-1 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                        title="Edit Name"
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
-                    </>
-                  )}
-
-                  <Badge variant="purple" size="xs">
-                    {user.role.toUpperCase()}
-                  </Badge>
-
-                  {user.planStatus === 'active' ? (
-                    <Badge variant="green" size="xs">Active Member</Badge>
-                  ) : (
-                    <Badge variant="solid-dark" size="xs">Canceled</Badge>
+                    </div>
                   )}
                 </div>
 
-                <p className="text-xs text-slate-400 flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-purple-400" /> {user.email}
-                  <span className="text-slate-600">•</span>
-                  <span>Joined {user.joinedDate || 'Jan 2025'}</span>
-                </p>
+                <div className="flex items-center gap-2 text-xs text-slate-400">
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>{user.email}</span>
+                  <span>•</span>
+                  <span>Member since {user.joinedDate}</span>
+                </div>
 
-                {/* Plan Badge */}
-                <div className="pt-1 flex items-center gap-2">
-                  <span className="text-xs text-cyan-300 font-semibold flex items-center gap-1">
-                    <Crown className="w-3.5 h-3.5 text-cyan-400" /> {user.subscriptionPlan || 'Neural Pro'}
-                  </span>
+                <div className="flex items-center gap-2 pt-1">
+                  <Badge variant="cyan" size="sm">
+                    <Crown className="w-3 h-3 mr-1" /> {user.subscriptionPlan}
+                  </Badge>
+                  <Badge variant="green" size="sm">
+                    Active Subscription
+                  </Badge>
                 </div>
               </div>
             </div>
 
-            {/* Right Persona Switcher & Fast Actions */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
-              {/* Persona Switcher Buttons */}
-              <div className="p-1 bg-[#080a14] rounded-2xl border border-purple-500/25 flex items-center gap-1">
-                {(['viewer', 'creator'] as UserRole[]).map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => {
-                      setRole(r);
-                      addToast({
-                        title: 'Persona Switched',
-                        description: `Now operating as ${r.toUpperCase()}`,
-                        type: 'info'
-                      });
-                    }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
-                      user.role === r
-                        ? 'bg-purple-600 text-white shadow-md'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-
+            {/* Top Quick Actions */}
+            <div className="flex items-center gap-2.5">
               <Button
                 size="sm"
                 variant="outline"
-                onClick={handleLogout}
-                leftIcon={<LogOut className="w-4 h-4 text-rose-400" />}
+                onClick={() => navigate('/settings')}
+                leftIcon={<Settings className="w-4 h-4" />}
               >
-                Logout
+                Settings
+              </Button>
+              <Button
+                size="sm"
+                variant="danger"
+                onClick={() => {
+                  logout();
+                  navigate('/login');
+                }}
+                leftIcon={<LogOut className="w-4 h-4" />}
+              >
+                Sign Out
               </Button>
             </div>
           </div>
-        </div>
 
-        {/* 2. THREE-COLUMN DASHBOARD GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-          {/* COLUMN 1: GPU RENDER CREDIT METER */}
-          <div className="p-6 sm:p-7 rounded-3xl bg-[#0e1224]/90 border border-purple-500/30 shadow-xl space-y-5 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-cyan-950/80 border border-cyan-500/30 text-cyan-400">
-                    <Zap className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-extrabold text-white">AI GPU Credits</h3>
-                    <p className="text-xs text-slate-400">Monthly studio generation compute</p>
-                  </div>
-                </div>
-
-                <Badge variant="cyan" size="xs">
-                  {creditPercentage}% Left
-                </Badge>
+          {/* Quick Metrics Strip */}
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/10 text-center sm:text-left">
+            <div className="p-4 rounded-2xl bg-[#090a0f] border border-white/5 space-y-1">
+              <div className="flex items-center justify-between text-xs text-slate-400 font-semibold">
+                <span>Watchlist</span>
+                <Bookmark className="w-4 h-4 text-cyan-400" />
               </div>
-
-              {/* Progress Bar */}
-              <div className="space-y-2 pt-2">
-                <div className="flex justify-between text-xs font-mono">
-                  <span className="text-2xl font-extrabold text-white font-mono">
-                    {user.aiCredits} <span className="text-xs font-normal text-slate-400">/ {user.maxCredits || 1000}</span>
-                  </span>
-                  <span className="text-cyan-400 font-semibold pt-1.5">Refreshes in 12 days</span>
-                </div>
-
-                <div className="w-full h-3 bg-[#080a14] rounded-full overflow-hidden p-0.5 border border-purple-500/20">
-                  <div
-                    className="h-full bg-gradient-to-r from-purple-600 via-fuchsia-500 to-cyan-400 rounded-full transition-all duration-500 shadow-[0_0_10px_#00f0ff]"
-                    style={{ width: `${creditPercentage}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Breakdown */}
-              <div className="p-3 rounded-2xl bg-[#080a14] border border-slate-800 space-y-2 text-xs">
-                <div className="flex justify-between text-slate-300">
-                  <span className="text-slate-400">Sora 4K Video Generation:</span>
-                  <span className="font-mono text-white font-semibold">120 Credits</span>
-                </div>
-                <div className="flex justify-between text-slate-300">
-                  <span className="text-slate-400">Voice Casting & Dubbing:</span>
-                  <span className="font-mono text-white font-semibold">20 Credits</span>
-                </div>
-                <div className="flex justify-between text-slate-300">
-                  <span className="text-slate-400">LoRA Character Consistency:</span>
-                  <span className="font-mono text-white font-semibold">10 Credits</span>
-                </div>
-              </div>
+              <div className="text-2xl font-extrabold text-white font-mono">{myListIds.length}</div>
             </div>
 
+            <div className="p-4 rounded-2xl bg-[#090a0f] border border-white/5 space-y-1">
+              <div className="flex items-center justify-between text-xs text-slate-400 font-semibold">
+                <span>Watched Titles</span>
+                <Clock className="w-4 h-4 text-emerald-400" />
+              </div>
+              <div className="text-2xl font-extrabold text-white font-mono">{watchHistory.length}</div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#090a0f] border border-white/5 space-y-1">
+              <div className="flex items-center justify-between text-xs text-slate-400 font-semibold">
+                <span>Downloads</span>
+                <Download className="w-4 h-4 text-amber-400" />
+              </div>
+              <div className="text-2xl font-extrabold text-white font-mono">{downloads.length}</div>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. FAMILY & KIDS PROFILES */}
+        <div className="p-6 sm:p-8 rounded-3xl bg-[#12141e] border border-white/10 space-y-5">
+          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div>
+              <h3 className="text-lg font-bold text-white">Household Profiles</h3>
+              <p className="text-xs text-slate-400">Share your subscription with up to 5 family members with individual watchlists and history.</p>
+            </div>
             <Button
-              size="md"
-              variant="cyan"
-              onClick={() => setShowTopUpModal(true)}
-              className="w-full justify-center font-bold shadow-lg shadow-cyan-950/60"
+              size="sm"
+              variant="outline"
+              onClick={() => setShowAddProfileModal(true)}
               leftIcon={<Plus className="w-4 h-4" />}
             >
-              Top Up Render Credits
+              Add Profile
             </Button>
           </div>
 
-          {/* COLUMN 2: SUBSCRIPTION & BILLING */}
-          <div className="p-6 sm:p-7 rounded-3xl bg-[#0e1224]/90 border border-purple-500/30 shadow-xl space-y-5 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-xl bg-purple-950/80 border border-purple-500/30 text-purple-400">
-                    <Crown className="w-5 h-5" />
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {user.profiles.map((prof) => (
+              <div
+                key={prof.id}
+                onClick={() => switchProfile(prof.id)}
+                className={`p-4 rounded-2xl border text-center transition-all cursor-pointer space-y-2 relative ${
+                  user.activeProfileId === prof.id
+                    ? 'bg-white/10 border-cyan-400 shadow-xl'
+                    : 'bg-[#090a0f] border-white/10 hover:border-white/20'
+                }`}
+              >
+                {user.activeProfileId === prof.id && (
+                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[9px] font-extrabold">
+                    CURRENT
                   </div>
-                  <div>
-                    <h3 className="text-base font-extrabold text-white">Subscription & Plan</h3>
-                    <p className="text-xs text-slate-400">Billing details & membership</p>
-                  </div>
-                </div>
-
-                <Badge variant={user.planStatus === 'active' ? 'green' : 'solid-dark'} size="xs">
-                  {user.planStatus === 'active' ? 'Active' : 'Canceled'}
-                </Badge>
-              </div>
-
-              {/* Plan Card */}
-              <div className="p-4 rounded-2xl bg-[#080a14] border border-purple-500/20 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-extrabold text-white font-display">
-                    {user.subscriptionPlan || 'Neural Pro'}
-                  </span>
-                  <span className="text-xs font-mono font-bold text-cyan-300">$14.99 / mo</span>
-                </div>
-                <p className="text-xs text-slate-400">
-                  Next billing date: <strong>September 28, 2026</strong> via Visa ending in •••• 4242
-                </p>
-              </div>
-
-              {/* Actions Grid */}
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <button
-                  onClick={() => navigate('/pricing')}
-                  className="p-2.5 rounded-xl bg-[#080a14] border border-purple-500/20 hover:border-cyan-400 text-left transition-colors cursor-pointer"
-                >
-                  <div className="font-bold text-cyan-300">Change Plan</div>
-                  <div className="text-[10px] text-slate-400">Upgrade or switch</div>
-                </button>
-
-                <button
-                  onClick={() => setShowCancelModal(true)}
-                  className="p-2.5 rounded-xl bg-[#080a14] border border-purple-500/20 hover:border-rose-500 text-left transition-colors cursor-pointer"
-                >
-                  <div className="font-bold text-rose-400">Cancel Plan</div>
-                  <div className="text-[10px] text-slate-400">End subscription</div>
-                </button>
-              </div>
-            </div>
-
-            <Button
-              size="md"
-              variant="outline"
-              onClick={() => navigate('/pricing')}
-              className="w-full justify-center font-bold"
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-            >
-              View Plan Comparison
-            </Button>
-          </div>
-
-          {/* COLUMN 3: PLATFORM ACTIVITY STATS */}
-          <div className="p-6 sm:p-7 rounded-3xl bg-[#0e1224]/90 border border-purple-500/30 shadow-xl space-y-5 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-amber-950/80 border border-amber-500/30 text-amber-400">
-                  <Film className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-white">Library & Activity</h3>
-                  <p className="text-xs text-slate-400">Your streaming and collection summary</p>
+                )}
+                <img
+                  src={prof.avatar}
+                  alt={prof.name}
+                  className="w-16 h-16 rounded-xl object-cover mx-auto border border-white/20 shadow-md"
+                />
+                <h4 className="text-sm font-bold text-white truncate">{prof.name}</h4>
+                <div className="text-[10px] text-slate-400">
+                  {prof.isKids ? 'Kids Content Filter' : 'Full Catalog Access'}
                 </div>
               </div>
-
-              {/* Stats Grid */}
-              <div className="grid grid-cols-2 gap-3">
-                <Link
-                  to="/my-list"
-                  className="p-3.5 rounded-2xl bg-[#080a14] border border-purple-500/20 hover:border-cyan-400 transition-colors space-y-1 block"
-                >
-                  <div className="flex items-center justify-between">
-                    <Heart className="w-4 h-4 text-cyan-400" />
-                    <span className="text-base font-extrabold text-white font-mono">{myListIds.length}</span>
-                  </div>
-                  <div className="text-xs font-bold text-slate-300">My Watchlist</div>
-                  <div className="text-[10px] text-slate-500">Saved productions</div>
-                </Link>
-
-                <Link
-                  to="/history"
-                  className="p-3.5 rounded-2xl bg-[#080a14] border border-purple-500/20 hover:border-cyan-400 transition-colors space-y-1 block"
-                >
-                  <div className="flex items-center justify-between">
-                    <Clock className="w-4 h-4 text-purple-400" />
-                    <span className="text-base font-extrabold text-white font-mono">{watchHistory.length}</span>
-                  </div>
-                  <div className="text-xs font-bold text-slate-300">Watch History</div>
-                  <div className="text-[10px] text-slate-500">Resume progress</div>
-                </Link>
-
-                <Link
-                  to="/downloads"
-                  className="p-3.5 rounded-2xl bg-[#080a14] border border-purple-500/20 hover:border-cyan-400 transition-colors space-y-1 block"
-                >
-                  <div className="flex items-center justify-between">
-                    <Download className="w-4 h-4 text-emerald-400" />
-                    <span className="text-base font-extrabold text-white font-mono">{downloads.length}</span>
-                  </div>
-                  <div className="text-xs font-bold text-slate-300">Downloads</div>
-                  <div className="text-[10px] text-slate-500">Offline playback</div>
-                </Link>
-
-                <Link
-                  to="/creator"
-                  className="p-3.5 rounded-2xl bg-[#080a14] border border-purple-500/20 hover:border-cyan-400 transition-colors space-y-1 block"
-                >
-                  <div className="flex items-center justify-between">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
-                    <span className="text-base font-extrabold text-white font-mono">4</span>
-                  </div>
-                  <div className="text-xs font-bold text-slate-300">AI Projects</div>
-                  <div className="text-[10px] text-slate-500">Creator Studio</div>
-                </Link>
-              </div>
-            </div>
-
-            <Button
-              size="md"
-              variant="outline"
-              onClick={() => navigate('/settings')}
-              className="w-full justify-center font-bold"
-              leftIcon={<Settings className="w-4 h-4" />}
-            >
-              Account Preferences & Settings
-            </Button>
+            ))}
           </div>
         </div>
 
-        {/* 3. ACTIVE CONNECTED DEVICES */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-[#0e1224]/80 border border-purple-500/25 shadow-xl space-y-4">
-          <div className="flex items-center justify-between">
+        {/* 3. SUBSCRIPTION & BILLING */}
+        <div className="p-6 sm:p-8 rounded-3xl bg-[#12141e] border border-white/10 space-y-5">
+          <div className="flex items-center justify-between border-b border-white/10 pb-4">
             <div>
-              <h3 className="text-lg font-extrabold text-white flex items-center gap-2">
-                <Monitor className="w-5 h-5 text-cyan-400" /> Connected Streaming Devices
-              </h3>
-              <p className="text-xs text-slate-400">Manage all hardware screens linked to your neural profile</p>
+              <h3 className="text-lg font-bold text-white">Plan & Billing</h3>
+              <p className="text-xs text-slate-400">Manage your subscription tier, billing period, and payment methods.</p>
             </div>
-
-            <Badge variant="cyan" size="xs">
-              {devices.length} / 4 Devices
-            </Badge>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => navigate('/pricing')}
+            >
+              Change Plan
+            </Button>
           </div>
 
-          <div className="space-y-3 pt-2">
-            {devices.map((dev) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div className="p-4 rounded-2xl bg-[#090a0f] border border-white/5 space-y-1">
+              <span className="text-slate-400">Current Tier</span>
+              <div className="text-base font-bold text-white">{user.subscriptionPlan}</div>
+              <p className="text-slate-500">4K Ultra HD + Dolby Atmos • 4 Screens</p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#090a0f] border border-white/5 space-y-1">
+              <span className="text-slate-400">Monthly Payment</span>
+              <div className="text-base font-bold text-white">$19.99 / month</div>
+              <p className="text-slate-500">Next renewal: September 28, 2026</p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#090a0f] border border-white/5 space-y-1">
+              <span className="text-slate-400">Payment Method</span>
+              <div className="text-base font-bold text-white flex items-center gap-1.5">
+                <CreditCard className="w-4 h-4 text-cyan-400" /> Mastercard •••• 4242
+              </div>
+              <p className="text-slate-500">Auto-renewal enabled</p>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. CONNECTED STREAMING DEVICES */}
+        <div className="p-6 sm:p-8 rounded-3xl bg-[#12141e] border border-white/10 space-y-5">
+          <div className="border-b border-white/10 pb-4">
+            <h3 className="text-lg font-bold text-white">Registered Streaming Devices</h3>
+            <p className="text-xs text-slate-400">Manage devices authorized to stream and download offline content.</p>
+          </div>
+
+          <div className="space-y-3">
+            {devices.map((d) => (
               <div
-                key={dev.id}
-                className="p-4 rounded-2xl bg-[#080a14] border border-purple-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                key={d.id}
+                className="p-4 rounded-2xl bg-[#090a0f] border border-white/5 flex items-center justify-between gap-4 text-xs"
               >
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-slate-900 text-slate-300">
-                    {dev.type === 'desktop' ? <Laptop className="w-5 h-5" /> : dev.type === 'tv' ? <Tv className="w-5 h-5" /> : <Smartphone className="w-5 h-5" />}
+                <div className="flex items-center gap-3.5">
+                  <div className="p-2.5 rounded-xl bg-white/5 text-cyan-400 border border-white/10">
+                    {d.type === 'tv' ? <Tv className="w-4 h-4" /> : d.type === 'desktop' ? <Laptop className="w-4 h-4" /> : <Smartphone className="w-4 h-4" />}
                   </div>
                   <div>
-                    <h5 className="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-                      {dev.name}
-                      {dev.isCurrent && (
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-950 border border-emerald-500/40 text-emerald-400 text-[10px] font-mono">
-                          Current Device
-                        </span>
+                    <div className="font-bold text-white flex items-center gap-2">
+                      <span>{d.name}</span>
+                      {d.isCurrent && (
+                        <span className="text-[9px] px-1.5 py-0.2 rounded-xs bg-cyan-400 text-slate-950 font-bold">THIS DEVICE</span>
                       )}
-                    </h5>
-                    <p className="text-xs text-slate-400">{dev.location} • Last active: {dev.lastActive}</p>
+                    </div>
+                    <div className="text-slate-400 text-[11px]">{d.location} • Last active {d.lastActive}</div>
                   </div>
                 </div>
 
-                {!dev.isCurrent && (
-                  <button
-                    onClick={() => handleRemoveDevice(dev.id)}
-                    className="text-xs text-rose-400 hover:text-rose-300 font-semibold px-3 py-1.5 rounded-xl hover:bg-rose-950/40 transition-colors cursor-pointer"
+                {!d.isCurrent && (
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    onClick={() => handleSignOutDevice(d.id, d.name)}
                   >
-                    Log Out Device
-                  </button>
+                    Sign Out
+                  </Button>
                 )}
               </div>
             ))}
@@ -529,135 +348,71 @@ export const ProfilePage: React.FC = () => {
         </div>
       </div>
 
-      {/* MODAL 1: AVATAR CUSTOMIZER */}
+      {/* AVATAR PICKER MODAL */}
       <Modal
         isOpen={showAvatarModal}
         onClose={() => setShowAvatarModal(false)}
-        title="Customize Persona Portrait"
-        maxWidth="lg"
-      >
-        <div className="space-y-5">
-          <div className="space-y-2">
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Choose From AI Archetypes</h4>
-            <div className="grid grid-cols-4 gap-3">
-              {PRESET_AVATARS.map((url, i) => (
-                <button
-                  key={i}
-                  onClick={() => handleSelectAvatar(url)}
-                  className="relative rounded-2xl overflow-hidden aspect-square border-2 border-purple-500/30 hover:border-cyan-400 hover:scale-105 transition-all cursor-pointer"
-                >
-                  <img src={url} alt={`Preset ${i}`} className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-slate-800 pt-4 space-y-2">
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Or Enter Custom Image URL</h4>
-            <form onSubmit={handleCustomAvatarSubmit} className="flex gap-2">
-              <input
-                type="url"
-                placeholder="https://example.com/avatar.jpg"
-                value={customAvatarUrl}
-                onChange={(e) => setCustomAvatarUrl(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-[#080a14] border border-purple-500/30 text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-cyan-400"
-              />
-              <Button type="submit" size="sm" variant="cyan">
-                Apply URL
-              </Button>
-            </form>
-          </div>
-        </div>
-      </Modal>
-
-      {/* MODAL 2: TOP-UP CREDITS */}
-      <Modal
-        isOpen={showTopUpModal}
-        onClose={() => setShowTopUpModal(false)}
-        title="Purchase GPU Render Credits"
+        title="Choose a Profile Avatar"
         maxWidth="md"
       >
-        <div className="space-y-5">
-          <div className="space-y-3">
-            {CREDIT_TOPUP_BUNDLES.map((bundle) => (
-              <div
-                key={bundle.id}
-                onClick={() => setSelectedBundle(bundle.id)}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
-                  selectedBundle === bundle.id
-                    ? 'bg-purple-950/60 border-cyan-400 shadow-lg'
-                    : 'bg-[#080a14] border-purple-500/20 hover:border-purple-500/50'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h5 className="text-sm font-bold text-white">{bundle.label}</h5>
-                    {bundle.popular && <Badge variant="cyan" size="xs">Popular</Badge>}
-                  </div>
-                  <p className="text-xs text-cyan-400 font-mono">+{bundle.credits} GPU Render Credits</p>
-                </div>
-
-                <div className="text-right">
-                  <div className="text-base font-extrabold text-white font-mono">${bundle.price}</div>
-                  <span className="text-[10px] text-emerald-400 font-semibold">{bundle.bonus}</span>
-                </div>
-              </div>
+        <div className="space-y-4">
+          <div className="grid grid-cols-3 gap-3">
+            {PRESET_AVATARS.map((url, i) => (
+              <img
+                key={i}
+                src={url}
+                alt="Avatar option"
+                onClick={() => handleSelectAvatar(url)}
+                className="w-full aspect-square rounded-2xl object-cover border-2 border-transparent hover:border-cyan-400 hover:scale-105 transition-all cursor-pointer shadow-lg"
+              />
             ))}
           </div>
-
-          <Button
-            size="lg"
-            variant="cyan"
-            isLoading={isProcessingTopUp}
-            onClick={handleTopUpCredits}
-            className="w-full justify-center font-bold shadow-lg shadow-cyan-950/70"
-            leftIcon={<Zap className="w-4 h-4" />}
-          >
-            {isProcessingTopUp ? 'Authorizing Payment...' : 'Instant Credit Top-Up'}
-          </Button>
         </div>
       </Modal>
 
-      {/* MODAL 3: CANCEL SUBSCRIPTION CONFIRMATION */}
+      {/* ADD PROFILE MODAL */}
       <Modal
-        isOpen={showCancelModal}
-        onClose={() => setShowCancelModal(false)}
-        title="Cancel Subscription Confirmation"
-        maxWidth="md"
+        isOpen={showAddProfileModal}
+        onClose={() => setShowAddProfileModal(false)}
+        title="Add a Household Profile"
+        maxWidth="sm"
       >
-        <div className="space-y-4 text-center">
-          <div className="w-12 h-12 rounded-full bg-rose-950/80 border border-rose-500 flex items-center justify-center mx-auto text-rose-400">
-            <AlertCircle className="w-6 h-6" />
+        <form onSubmit={handleCreateProfile} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-slate-300">Profile Name</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Maya, Guest, Kids"
+              value={newProfileName}
+              onChange={(e) => setNewProfileName(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-[#090a0f] border border-white/15 text-xs text-white focus:outline-hidden focus:border-cyan-400"
+            />
           </div>
 
-          <div className="space-y-2">
-            <h4 className="text-base font-bold text-white">Are you sure you want to cancel?</h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              You will lose access to 4K Ultra HD streams, Sora 4K generation, and offline downloads at the conclusion of your current billing cycle.
-            </p>
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-[#090a0f] border border-white/10">
+            <input
+              type="checkbox"
+              id="kidsCheckbox"
+              checked={newProfileIsKids}
+              onChange={(e) => setNewProfileIsKids(e.target.checked)}
+              className="w-4 h-4 rounded-md accent-cyan-400 cursor-pointer"
+            />
+            <label htmlFor="kidsCheckbox" className="text-xs text-slate-300 cursor-pointer">
+              <strong>Kids Profile?</strong> Show only titles rated TV-14, PG, or G.
+            </label>
           </div>
 
-          <div className="flex items-center gap-3 pt-2">
-            <Button
-              size="md"
-              variant="outline"
-              onClick={() => setShowCancelModal(false)}
-              className="flex-1 justify-center"
-            >
-              Keep Subscription
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <Button size="sm" variant="ghost" onClick={() => setShowAddProfileModal(false)}>
+              Cancel
             </Button>
-            <Button
-              size="md"
-              variant="danger"
-              onClick={handleCancelSubscription}
-              className="flex-1 justify-center font-bold"
-            >
-              Confirm Cancellation
+            <Button size="sm" variant="primary" type="submit">
+              Create Profile
             </Button>
           </div>
-        </div>
+        </form>
       </Modal>
     </div>
   );
 };
-

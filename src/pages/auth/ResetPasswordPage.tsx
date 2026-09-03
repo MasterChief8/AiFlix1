@@ -35,7 +35,7 @@ export const ResetPasswordPage: React.FC = () => {
     if (score <= 1) return { score: 25, label: 'Weak', color: 'bg-rose-500' };
     if (score <= 2) return { score: 50, label: 'Fair', color: 'bg-amber-500' };
     if (score === 3) return { score: 75, label: 'Good', color: 'bg-cyan-400' };
-    return { score: 100, label: 'Strong (Neural-grade)', color: 'bg-emerald-400' };
+    return { score: 100, label: 'Strong', color: 'bg-emerald-400' };
   };
 
   const strength = getPasswordStrength();

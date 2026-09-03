@@ -1,11 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { MOCK_MEDIA_ITEMS } from '../../data/mockData';
 import { Button } from '../../components/common/Button';
-import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
 import { ContentRail } from '../../components/streaming/ContentRail';
-import { EmptyState } from '../../components/common/EmptyState';
 import { useWatchlistStore } from '../../store/watchlistStore';
 import { useToastStore } from '../../store/toastStore';
 import { 
@@ -14,19 +12,14 @@ import {
   Check, 
   Share2, 
   Download, 
-  Sparkles, 
   Star, 
   Film, 
-  Cpu, 
   Users, 
-  Layers, 
-  Clapperboard, 
   Volume2, 
   VolumeX, 
   ArrowLeft,
-  CheckCircle2,
-  Tv,
-  MessageSquare
+  Clapperboard,
+  Tv
 } from 'lucide-react';
 
 export const MovieDetailsPage: React.FC = () => {
@@ -35,11 +28,19 @@ export const MovieDetailsPage: React.FC = () => {
   const { isInMyList, toggleMyList, addDownload } = useWatchlistStore();
   const { addToast } = useToastStore();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'ai_telemetry' | 'cast' | 'reviews'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'cast' | 'reviews'>('overview');
   const [showTrailerModal, setShowTrailerModal] = useState<boolean>(false);
   const [userRating, setUserRating] = useState<number>(0);
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [isMuted, setIsMuted] = useState<boolean>(true);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  // Synchronize audio muted state with trailer video element
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = isMuted;
+    }
+  }, [isMuted]);
 
   // Find the movie item
   const movie = useMemo(() => {
@@ -78,226 +79,211 @@ export const MovieDetailsPage: React.FC = () => {
       navigator.clipboard.writeText(window.location.href);
       addToast({
         title: 'Link Copied',
-        description: 'Movie URL copied to your clipboard.',
+        description: 'Direct link to movie copied to clipboard.',
         type: 'info'
       });
     }
   };
 
-  const handleRateMovie = (rating: number) => {
-    setUserRating(rating);
-    addToast({
-      title: 'Rating Submitted',
-      description: `You rated "${movie.title}" ${rating} stars!`,
-      type: 'success'
-    });
-  };
-
-  if (!movie) {
-    return (
-      <div className="min-h-screen bg-[#07080e] pt-32 pb-24 text-slate-100 max-w-7xl mx-auto px-4">
-        <EmptyState
-          icon={<Film className="w-12 h-12 text-purple-400" />}
-          title="Movie Not Found"
-          description="The AI movie you requested does not exist in our generative archives."
-          actionText="Browse Movies"
-          onAction={() => navigate('/movies')}
-        />
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-[#07080e] pb-28 text-slate-100 overflow-x-hidden">
-      {/* 1. TOP CINEMATIC BACKDROP HERO */}
-      <div className="relative w-full min-h-[580px] sm:min-h-[660px] md:h-[84vh] max-h-[860px] overflow-hidden flex flex-col justify-end">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <img
-            src={movie.backdropUrl}
-            alt={movie.title}
-            className="w-full h-full object-cover object-center transform scale-105"
+    <div className="min-h-screen bg-[#06070a] text-slate-100 pb-28 overflow-x-hidden">
+      {/* 1. CINEMATIC BACKDROP HERO (Video Trailer or High-Res Artwork) */}
+      <div className="relative w-full h-[65vh] min-h-[520px] sm:min-h-[480px] max-h-[720px] overflow-hidden">
+        {/* Base Poster Image */}
+        <img
+          src={movie.backdropUrl}
+          alt={movie.title}
+          className="w-full h-full object-cover object-center"
+        />
+
+        {/* Video Trailer Engine: Autoplays in background if trailerUrl is present */}
+        {movie.trailerUrl && (
+          <video
+            ref={videoRef}
+            key={`movie-trailer-${movie.id}`}
+            src={movie.trailerUrl}
+            autoPlay
+            loop
+            muted={isMuted}
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover object-center animate-in fade-in duration-700"
           />
-          {/* Cinema multi-gradient vignette overlays */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07080e] via-[#07080e]/70 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#07080e]/95 via-[#07080e]/50 to-transparent" />
-        </div>
+        )}
 
-        {/* Hero Content Container with Safe Top Clearance */}
-        <div className="relative max-w-[1800px] mx-auto w-full px-4 sm:px-8 md:px-12 lg:px-16 pt-28 sm:pt-36 pb-16 sm:pb-20 z-10 space-y-3 sm:space-y-4">
-          {/* Back Button in natural flow */}
-          <div className="pb-1">
-            <button
-              onClick={() => navigate(-1)}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-900/90 backdrop-blur-md border border-purple-500/30 text-xs font-semibold text-slate-300 hover:text-white hover:border-cyan-400 hover:scale-105 transition-all cursor-pointer shadow-lg select-none"
-            >
-              <ArrowLeft className="w-4 h-4 text-cyan-400" /> Back to Catalog
-            </button>
-          </div>
+        {/* Multi-gradient Vignette */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#06070a] via-[#06070a]/70 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#06070a]/90 via-[#06070a]/40 to-transparent pointer-events-none" />
 
-          {/* Metadata Badges Row */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {movie.isAiOriginal && (
-              <Badge variant="cyan" size="xs">
-                <Sparkles className="w-2.5 h-2.5 mr-1" /> AI Original
-              </Badge>
-            )}
-            <Badge variant="purple" size="xs">
-              {movie.aspectRatio || '2.39:1'}
-            </Badge>
-            <Badge variant="green" size="xs">
-              {movie.matchPercentage}% Match
-            </Badge>
-            <Badge variant="solid-dark" size="xs">
-              {movie.ageRating}
-            </Badge>
-            <span className="text-xs font-mono text-slate-300 font-semibold">{movie.duration}</span>
-            <span className="text-xs font-mono text-cyan-300 bg-cyan-950/60 px-2 py-0.5 rounded-md border border-cyan-500/30">
-              4K Ultra HD
-            </span>
-          </div>
-
-          {/* Title */}
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight font-display drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)]">
-            {movie.title}
-          </h1>
-
-          {/* Logline */}
-          <p className="text-xs sm:text-sm font-medium text-cyan-300/90 italic max-w-2xl">
-            "{movie.logline}"
-          </p>
-
-          {/* Synopsis Short */}
-          <p className="text-xs sm:text-sm md:text-base text-slate-200 line-clamp-3 leading-relaxed max-w-2xl font-normal drop-shadow-md">
-            {movie.description}
-          </p>
-
-          {/* Primary Action Buttons Cluster */}
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2">
-            <Button
-              size="md"
-              variant="cyan"
-              onClick={() => navigate(`/watch/${movie.id}`)}
-              leftIcon={<Play className="w-4 h-4 fill-current" />}
-              className="font-bold shadow-xl shadow-cyan-950/80"
-            >
-              Play Full Movie
-            </Button>
-
-            <Button
-              size="md"
-              variant="outline"
-              onClick={() => setShowTrailerModal(true)}
-              leftIcon={<Clapperboard className="w-4 h-4 text-purple-400" />}
-            >
-              Watch Trailer
-            </Button>
-
-            <Button
-              size="md"
-              variant="outline"
-              onClick={handleToggleList}
-              leftIcon={inList ? <Check className="w-4 h-4 text-cyan-400" /> : <Plus className="w-4 h-4" />}
-            >
-              {inList ? 'In My List' : 'Add to List'}
-            </Button>
-
-            <button
-              onClick={handleDownload}
-              className="p-2.5 rounded-xl bg-slate-900/80 border border-purple-500/30 text-slate-300 hover:text-cyan-400 hover:border-cyan-400 transition-all cursor-pointer shadow-md"
-              title="Download for Offline"
-            >
-              <Download className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={handleShare}
-              className="p-2.5 rounded-xl bg-slate-900/80 border border-purple-500/30 text-slate-300 hover:text-purple-400 hover:border-purple-400 transition-all cursor-pointer shadow-md"
-              title="Share Movie"
-            >
-              <Share2 className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Mute sound toggle */}
-        <div className="absolute right-4 sm:right-8 md:right-12 lg:right-16 bottom-12 z-20">
+        {/* Back navigation button */}
+        <div className="absolute top-24 left-4 sm:left-8 md:left-12 lg:left-16 z-20">
           <button
-            onClick={() => setIsMuted(!isMuted)}
-            className="p-2.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-purple-500/30 text-white hover:border-cyan-400 transition-all cursor-pointer shadow-lg"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/50 hover:bg-black/80 backdrop-blur-md border border-white/15 text-xs text-white transition-all cursor-pointer shadow-lg"
           >
-            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-cyan-400" />}
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
           </button>
         </div>
+
+        {/* Audio Mute/Unmute Toggle Button */}
+        {movie.trailerUrl && (
+          <div className="absolute right-4 sm:right-8 md:right-12 lg:right-16 bottom-8 z-20">
+            <button
+              onClick={() => setIsMuted(!isMuted)}
+              className="p-2.5 sm:p-3 rounded-full bg-black/60 hover:bg-black/90 backdrop-blur-md border border-white/15 text-white hover:scale-105 transition-all cursor-pointer shadow-lg"
+              aria-label={isMuted ? 'Unmute Trailer Audio' : 'Mute Trailer Audio'}
+            >
+              {isMuted ? <VolumeX className="w-4 h-4 sm:w-5 sm:h-5" /> : <Volume2 className="w-4 h-4 sm:w-5 sm:h-5 text-white" />}
+            </button>
+          </div>
+        )}
+
+        {/* Hero Bottom Meta Area */}
+        <div className="absolute bottom-0 inset-x-0 max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 pb-8 z-10">
+          <div className="max-w-3xl space-y-4">
+            {/* Badges Strip */}
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-300">
+              {movie.isOriginal && (
+                <span className="px-2.5 py-0.5 rounded-md bg-white/10 text-white backdrop-blur-md border border-white/15 text-[10px] font-bold">
+                  AIPHLIX ORIGINAL
+                </span>
+              )}
+              {movie.trailerUrl && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-400/15 text-cyan-300 backdrop-blur-md border border-cyan-400/25 text-[10px] font-bold tracking-wider">
+                  <Play className="w-2.5 h-2.5 fill-current" /> TRAILER
+                </span>
+              )}
+              <span className="text-emerald-400">{movie.matchPercentage}% Match</span>
+              <span>•</span>
+              <span>{movie.releaseYear}</span>
+              <span>•</span>
+              <span className="px-1.5 py-0.5 rounded-sm bg-white/10 text-white text-[10px] font-mono">{movie.contentRating}</span>
+              <span>•</span>
+              <span className="font-mono">{movie.duration}</span>
+              <span>•</span>
+              <span className="text-cyan-400 font-mono text-[10px]">{movie.videoFormats?.[0] || '4K UHD'}</span>
+              <span>•</span>
+              <span className="text-slate-400 font-mono text-[10px]">{movie.audioFormats?.[0] || 'Dolby Atmos'}</span>
+            </div>
+
+            {/* Title */}
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-tight">
+              {movie.title}
+            </h1>
+
+            {/* Logline */}
+            <p className="text-sm sm:text-base text-slate-200 font-medium italic">
+              "{movie.logline}"
+            </p>
+
+            {/* Action Buttons */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Button
+                size="md"
+                variant="primary"
+                onClick={() => navigate(`/watch/${movie.id}`)}
+                leftIcon={<Play className="w-4 h-4 fill-current" />}
+                className="font-extrabold px-6 shadow-xl shadow-black/80"
+              >
+                Play Movie
+              </Button>
+
+              <Button
+                size="md"
+                variant="secondary"
+                onClick={() => setShowTrailerModal(true)}
+                leftIcon={<Clapperboard className="w-4 h-4" />}
+              >
+                Watch Trailer
+              </Button>
+
+              <Button
+                size="md"
+                variant="outline"
+                onClick={handleToggleList}
+                leftIcon={inList ? <Check className="w-4 h-4 text-cyan-400" /> : <Plus className="w-4 h-4" />}
+              >
+                {inList ? 'In Watchlist' : 'Watchlist'}
+              </Button>
+
+              <Button
+                size="md"
+                variant="outline"
+                onClick={handleDownload}
+                leftIcon={<Download className="w-4 h-4 text-slate-300" />}
+                title="Download for offline"
+              >
+                Download
+              </Button>
+
+              <button
+                onClick={handleShare}
+                className="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-300 hover:text-white transition-all cursor-pointer"
+                title="Share"
+              >
+                <Share2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* 2. TABBED METADATA & TELEMETRY SECTION */}
-      <div className="max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 space-y-8 mt-6">
+      {/* 2. MAIN DETAILS & TABS SECTION */}
+      <div className="max-w-[1800px] mx-auto px-4 sm:px-8 md:px-12 lg:px-16 pt-8 space-y-8">
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-purple-500/20 pb-2 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-2 border-b border-white/10 pb-3 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('overview')}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 ${
               activeTab === 'overview'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-950'
-                : 'text-slate-400 hover:text-white bg-[#0e1224]'
+                ? 'bg-white text-slate-950 shadow-md'
+                : 'text-slate-400 hover:text-white bg-[#12141e]'
             }`}
           >
-            <Film className="w-4 h-4" /> Overview & Lore
-          </button>
-
-          <button
-            onClick={() => setActiveTab('ai_telemetry')}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 ${
-              activeTab === 'ai_telemetry'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-950'
-                : 'text-slate-400 hover:text-white bg-[#0e1224]'
-            }`}
-          >
-            <Cpu className="w-4 h-4" /> AI Generation Telemetry
+            <Film className="w-4 h-4" /> Overview & Specs
           </button>
 
           <button
             onClick={() => setActiveTab('cast')}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 ${
               activeTab === 'cast'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-950'
-                : 'text-slate-400 hover:text-white bg-[#0e1224]'
+                ? 'bg-white text-slate-950 shadow-md'
+                : 'text-slate-400 hover:text-white bg-[#12141e]'
             }`}
           >
-            <Users className="w-4 h-4" /> Synthetic Cast & Voices
+            <Users className="w-4 h-4" /> Cast & Director
           </button>
 
           <button
             onClick={() => setActiveTab('reviews')}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0 ${
               activeTab === 'reviews'
-                ? 'bg-purple-600 text-white shadow-lg shadow-purple-950'
-                : 'text-slate-400 hover:text-white bg-[#0e1224]'
+                ? 'bg-white text-slate-950 shadow-md'
+                : 'text-slate-400 hover:text-white bg-[#12141e]'
             }`}
           >
-            <Star className="w-4 h-4" /> Community Reviews ({movie.ratingScore}/5)
+            <Star className="w-4 h-4" /> Reviews & Ratings ({movie.ratingScore}/5)
           </button>
         </div>
 
-        {/* TAB 1: OVERVIEW & LORE */}
+        {/* TAB 1: OVERVIEW */}
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
               {/* Full Description */}
-              <div className="p-6 rounded-3xl bg-[#0e1224]/80 border border-purple-500/20 shadow-xl space-y-3">
-                <h3 className="text-base font-extrabold text-white font-display">Synopsis & World Building</h3>
+              <div className="p-6 rounded-3xl bg-[#12141e] border border-white/10 shadow-xl space-y-3">
+                <h3 className="text-base font-bold text-white">Storyline</h3>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
                   {movie.description}
                 </p>
                 <div className="flex flex-wrap gap-2 pt-2">
                   {movie.genre.map((g) => (
-                    <span key={g} className="px-3 py-1 rounded-xl bg-slate-900 border border-slate-800 text-xs text-purple-300 font-semibold">
+                    <span key={g} className="px-3 py-1 rounded-xl bg-[#090a0f] border border-white/10 text-xs text-slate-200 font-semibold">
                       {g}
                     </span>
                   ))}
                   {movie.tags.map((t) => (
-                    <span key={t} className="px-3 py-1 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400">
+                    <span key={t} className="px-3 py-1 rounded-xl bg-[#090a0f] border border-white/10 text-xs text-slate-400">
                       #{t}
                     </span>
                   ))}
@@ -306,132 +292,69 @@ export const MovieDetailsPage: React.FC = () => {
 
               {/* Quick Info Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="p-4 rounded-2xl bg-[#0e1224]/80 border border-purple-500/20 space-y-1">
+                <div className="p-4 rounded-2xl bg-[#12141e] border border-white/10 space-y-1">
                   <div className="text-[11px] text-slate-400 uppercase font-bold">Release Year</div>
                   <div className="text-sm font-bold text-white font-mono">{movie.releaseYear}</div>
                 </div>
-                <div className="p-4 rounded-2xl bg-[#0e1224]/80 border border-purple-500/20 space-y-1">
+                <div className="p-4 rounded-2xl bg-[#12141e] border border-white/10 space-y-1">
                   <div className="text-[11px] text-slate-400 uppercase font-bold">Runtime</div>
                   <div className="text-sm font-bold text-white font-mono">{movie.duration}</div>
                 </div>
-                <div className="p-4 rounded-2xl bg-[#0e1224]/80 border border-purple-500/20 space-y-1">
+                <div className="p-4 rounded-2xl bg-[#12141e] border border-white/10 space-y-1">
                   <div className="text-[11px] text-slate-400 uppercase font-bold">Rating Score</div>
                   <div className="text-sm font-bold text-amber-400 flex items-center gap-1 font-mono">
                     <Star className="w-3.5 h-3.5 fill-current" /> {movie.ratingScore} / 5.0
                   </div>
                 </div>
-                <div className="p-4 rounded-2xl bg-[#0e1224]/80 border border-purple-500/20 space-y-1">
-                  <div className="text-[11px] text-slate-400 uppercase font-bold">Global Views</div>
+                <div className="p-4 rounded-2xl bg-[#12141e] border border-white/10 space-y-1">
+                  <div className="text-[11px] text-slate-400 uppercase font-bold">Global Streams</div>
                   <div className="text-sm font-bold text-cyan-400 font-mono">{(movie.views || 0).toLocaleString()}</div>
                 </div>
               </div>
             </div>
 
-            {/* Creator Studio Profile Card */}
+            {/* Production Studio & Technical Specs */}
             <div className="space-y-4">
-              <div className="p-6 rounded-3xl bg-[#0e1224]/90 border border-purple-500/25 shadow-xl space-y-4">
-                <div className="flex items-center gap-3">
-                  <img
-                    src={movie.creatorAvatar}
-                    alt={movie.creatorName}
-                    className="w-14 h-14 rounded-2xl object-cover border-2 border-purple-500/40"
-                  />
-                  <div>
-                    <div className="text-[11px] font-bold text-cyan-400 uppercase tracking-wider">AI Creator Studio</div>
-                    <h4 className="text-base font-extrabold text-white">{movie.creatorName}</h4>
-                    <p className="text-xs text-slate-400">Verified AI Filmmaker</p>
-                  </div>
+              <div className="p-6 rounded-3xl bg-[#12141e] border border-white/10 shadow-xl space-y-4">
+                <div>
+                  <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Production Studio</div>
+                  <h4 className="text-base font-extrabold text-white mt-1">{movie.studio}</h4>
+                  <p className="text-xs text-slate-400 mt-0.5">Director: <strong className="text-white">{movie.director}</strong></p>
                 </div>
 
-                <div className="pt-2 space-y-2 border-t border-slate-800 text-xs text-slate-300">
+                <div className="pt-3 space-y-2 border-t border-white/10 text-xs text-slate-300">
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Studio Focus:</span>
-                    <span className="font-semibold text-white">Generative Sci-Fi & Action</span>
+                    <span className="text-slate-400">Aspect Ratio:</span>
+                    <span className="font-semibold text-white font-mono">{movie.aspectRatio} Widescreen</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Total Subscribers:</span>
-                    <span className="font-semibold text-cyan-400 font-mono">148K</span>
+                    <span className="text-slate-400">Video Quality:</span>
+                    <span className="font-semibold text-cyan-400 font-mono">{movie.videoFormats.join(', ')}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Master Engine:</span>
-                    <span className="font-semibold text-purple-300 font-mono">{movie.aiModelUsed.split('+')[0]}</span>
+                    <span className="text-slate-400">Audio Channels:</span>
+                    <span className="font-semibold text-white font-mono">{movie.audioFormats.join(', ')}</span>
                   </div>
                 </div>
-
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => navigate('/creator')}
-                  className="w-full justify-center font-bold"
-                >
-                  View Studio Portfolio
-                </Button>
               </div>
             </div>
           </div>
         )}
 
-        {/* TAB 2: AI GENERATION TELEMETRY */}
-        {activeTab === 'ai_telemetry' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-[#0e1224]/90 border border-purple-500/20 shadow-xl space-y-6">
-            <div>
-              <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-1">
-                <Cpu className="w-4 h-4" /> Neural Synthesis Architecture
-              </div>
-              <h3 className="text-xl font-extrabold text-white">Generative Pipeline Specifications</h3>
-              <p className="text-xs text-slate-400">Detailed latent space configuration and render metadata for this production.</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="p-5 rounded-2xl bg-[#080a14] border border-purple-500/20 space-y-2">
-                <span className="text-xs text-slate-400 uppercase font-bold">Diffusion Engine</span>
-                <p className="text-sm font-bold text-purple-300 font-mono">{movie.aiModelUsed}</p>
-                <p className="text-xs text-slate-500">Full 60fps frame interpolation and coherent multi-shot latent sequencing.</p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-[#080a14] border border-purple-500/20 space-y-2">
-                <span className="text-xs text-slate-400 uppercase font-bold">Audio & Spatial Acoustics</span>
-                <p className="text-sm font-bold text-cyan-300 font-mono">Suno V3 Neural + Dolby Atmos 5.1 Stems</p>
-                <p className="text-xs text-slate-500">Synthesized multi-track orchestral scores with 3D binaural positioning.</p>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-[#080a14] border border-purple-500/20 space-y-2">
-                <span className="text-xs text-slate-400 uppercase font-bold">Upscaling & Color Grade</span>
-                <p className="text-sm font-bold text-emerald-400 font-mono">RealESRGAN 4K + DaVinci Neural LUT</p>
-                <p className="text-xs text-slate-500">4K Ultra HD render with high dynamic range color space (BT.2020).</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: SYNTHETIC CAST */}
+        {/* TAB 2: CAST & DIRECTOR */}
         {activeTab === 'cast' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-[#0e1224]/90 border border-purple-500/20 shadow-xl space-y-6">
-            <div>
-              <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-1">
-                <Users className="w-4 h-4" /> AI Persona Ensemble
-              </div>
-              <h3 className="text-xl font-extrabold text-white">Synthesized Actors & Voice Models</h3>
-              <p className="text-xs text-slate-400">Characters rendered with generative facial consistency and synthetic vocal dubs.</p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {[
-                { name: 'Kira Vance (AI Persona)', role: 'Protagonist / Neural Hacker', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80' },
-                { name: 'Marcus Thorne', role: 'Chief Cyber Inquisitor', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80' },
-                { name: 'S-704 Sentinel Core', role: 'Sentient AI Voice', avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=300&auto=format&fit=crop&q=80' },
-                { name: 'Dr. Elena Rostova', role: 'Lead Quantum Physicist', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=300&auto=format&fit=crop&q=80' }
-              ].map((actor) => (
-                <div key={actor.name} className="p-4 rounded-2xl bg-[#080a14] border border-purple-500/20 text-center space-y-3">
+          <div className="space-y-4 animate-in fade-in duration-200">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              {movie.cast.map((c, i) => (
+                <div key={i} className="p-4 rounded-2xl bg-[#12141e] border border-white/10 space-y-3 text-center">
                   <img
-                    src={actor.avatar}
-                    alt={actor.name}
-                    className="w-20 h-20 rounded-full mx-auto object-cover border-2 border-purple-500/40"
+                    src={c.avatarUrl}
+                    alt={c.name}
+                    className="w-20 h-20 rounded-full object-cover mx-auto border-2 border-white/20 shadow-md"
                   />
                   <div>
-                    <h5 className="text-xs font-bold text-white truncate">{actor.name}</h5>
-                    <p className="text-[11px] text-cyan-400">{actor.role}</p>
-                    <span className="text-[10px] text-slate-500 font-mono">AI Latent Character</span>
+                    <h4 className="text-sm font-bold text-white">{c.name}</h4>
+                    <p className="text-xs text-cyan-300">{c.character}</p>
                   </div>
                 </div>
               ))}
@@ -439,116 +362,87 @@ export const MovieDetailsPage: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 4: REVIEWS & USER RATING */}
+        {/* TAB 3: REVIEWS */}
         {activeTab === 'reviews' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-[#0e1224]/90 border border-purple-500/20 shadow-xl space-y-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-6 sm:p-8 rounded-3xl bg-[#12141e] border border-white/10 space-y-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
               <div>
-                <h3 className="text-xl font-extrabold text-white">Audience Sentiment & Ratings</h3>
-                <p className="text-xs text-slate-400">Based on {(movie.totalRatingsCount || 12000).toLocaleString()} verified viewer streams.</p>
+                <h3 className="text-lg font-bold text-white">Community Audience Rating</h3>
+                <p className="text-xs text-slate-400">Based on {movie.totalRatingsCount.toLocaleString()} verified subscriber ratings</p>
               </div>
 
-              {/* Interactive Star Rating */}
-              <div className="p-3 rounded-2xl bg-[#080a14] border border-purple-500/30 flex items-center gap-2">
-                <span className="text-xs text-slate-300 font-bold">Your Rating:</span>
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      onMouseEnter={() => setHoverRating(star)}
-                      onMouseLeave={() => setHoverRating(0)}
-                      onClick={() => handleRateMovie(star)}
-                      className="text-slate-600 hover:text-amber-400 transition-colors cursor-pointer"
-                    >
-                      <Star
-                        className={`w-5 h-5 ${
-                          (hoverRating || userRating) >= star ? 'text-amber-400 fill-amber-400' : 'text-slate-600'
-                        }`}
-                      />
-                    </button>
-                  ))}
-                </div>
+              {/* Interactive Rating */}
+              <div className="flex items-center gap-1">
+                <span className="text-xs font-semibold mr-2 text-slate-300">Rate this:</span>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    onClick={() => {
+                      setUserRating(star);
+                      addToast({ title: 'Rating Submitted', description: `You rated this ${star} / 5 stars.`, type: 'success' });
+                    }}
+                    onMouseEnter={() => setHoverRating(star)}
+                    onMouseLeave={() => setHoverRating(0)}
+                    className="p-1 text-slate-600 hover:text-amber-400 transition-colors cursor-pointer"
+                  >
+                    <Star
+                      className={`w-5 h-5 ${
+                        (hoverRating || userRating) >= star ? 'text-amber-400 fill-amber-400' : ''
+                      }`}
+                    />
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Reviews List */}
-            <div className="space-y-4">
+            <div className="space-y-3">
               {[
-                { user: 'CyberCritique_99', rating: 5, date: '2 days ago', comment: 'The lighting consistency and coherent reflections in this Sora 4K production are completely mindblowing. Better cinematography than most 200M Hollywood blockbusters.' },
-                { user: 'NeuralCinematics', rating: 5, date: '1 week ago', comment: 'Incredible pacing and spatial sound design. The climax scene inside the quantum core gave me genuine chills.' },
-                { user: 'SciFi_Dev_Alex', rating: 4, date: '2 weeks ago', comment: 'Spectacular world-building. Loved the cyberpunk aesthetic and seamless character transitions.' }
-              ].map((rev) => (
-                <div key={rev.user} className="p-4 rounded-2xl bg-[#080a14] border border-slate-800 space-y-2">
+                { user: 'Elena Vance', rating: 5, time: '3 days ago', comment: 'One of the best thrillers of the year! Incredible cinematography and soundtrack.' },
+                { user: 'Marcus Wright', rating: 5, time: '1 week ago', comment: 'Non-stop entertainment from start to finish. The 4K HDR master looks breathtaking on OLED.' }
+              ].map((rev, idx) => (
+                <div key={idx} className="p-4 rounded-2xl bg-[#090a0f] border border-white/5 space-y-2">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-full bg-purple-900 flex items-center justify-center text-xs font-bold text-cyan-300">
-                        {rev.user[0]}
-                      </div>
-                      <span className="text-xs font-bold text-white">{rev.user}</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-amber-400 text-xs">
-                      {Array.from({ length: rev.rating }).map((_, i) => (
-                        <Star key={i} className="w-3 h-3 fill-current" />
-                      ))}
-                      <span className="text-slate-500 text-[10px] ml-1 font-mono">{rev.date}</span>
-                    </div>
+                    <span className="font-bold text-xs text-white">{rev.user}</span>
+                    <span className="text-[11px] text-slate-500 font-mono">{rev.time}</span>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">{rev.comment}</p>
+                  <div className="flex items-center gap-1 text-amber-400">
+                    {Array.from({ length: rev.rating }).map((_, s) => (
+                      <Star key={s} className="w-3 h-3 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-300">{rev.comment}</p>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* 3. "MORE LIKE THIS" RECOMMENDATIONS RAIL */}
-        <div className="pt-8">
+        {/* 3. MORE LIKE THIS RECOMMENDATION RAIL (100% LANDSCAPE) */}
+        <div className="pt-6">
           <ContentRail
             title="More Like This"
-            subtitle="AI films and sagas with matching quantum aesthetics and genres"
+            subtitle="Recommended titles based on your selection"
             items={relatedMovies}
-            aspect="portrait"
           />
         </div>
       </div>
 
-      {/* 4. TRAILER PREVIEW MODAL */}
+      {/* TRAILER MODAL */}
       <Modal
         isOpen={showTrailerModal}
         onClose={() => setShowTrailerModal(false)}
-        title={`${movie.title} — Official AI Trailer`}
-        maxWidth="2xl"
+        title={`${movie.title} — Official Trailer`}
+        maxWidth="xl"
       >
-        <div className="space-y-4">
-          <div className="relative aspect-video rounded-2xl overflow-hidden bg-black border border-purple-500/30">
-            <video
-              src={movie.trailerUrl}
-              controls
-              autoPlay
-              className="w-full h-full object-contain"
-            />
-          </div>
-
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <div className="flex items-center gap-2">
-              <Badge variant="cyan" size="xs">4K Trailer</Badge>
-              <span>Engine: {movie.aiModelUsed}</span>
-            </div>
-
-            <Button
-              size="sm"
-              variant="cyan"
-              onClick={() => {
-                setShowTrailerModal(false);
-                navigate(`/watch/${movie.id}`);
-              }}
-              leftIcon={<Play className="w-3.5 h-3.5 fill-current" />}
-            >
-              Watch Full Movie
-            </Button>
-          </div>
+        <div className="aspect-video w-full rounded-2xl overflow-hidden bg-black">
+          <video
+            src={movie.trailerUrl}
+            controls
+            autoPlay
+            className="w-full h-full object-cover"
+          />
         </div>
       </Modal>
     </div>
   );
 };
-

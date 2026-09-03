@@ -41,7 +41,7 @@ export const SettingsPage: React.FC = () => {
   const [hdrColorMode, setHdrColorMode] = useState<boolean>(true);
 
   // Audio Preferences
-  const [defaultAudioTrack, setDefaultAudioTrack] = useState<string>('English [AI Dub]');
+  const [defaultAudioTrack, setDefaultAudioTrack] = useState<string>('English [Original]');
   const [spatialAudio, setSpatialAudio] = useState<boolean>(true);
   const [dialogueEnhance, setDialogueEnhance] = useState<boolean>(true);
   const [volumeNormalization, setVolumeNormalization] = useState<boolean>(false);
@@ -55,7 +55,7 @@ export const SettingsPage: React.FC = () => {
 
   // Notification Preferences
   const [emailAlerts, setEmailAlerts] = useState<boolean>(user.preferences?.emailAlerts ?? true);
-  const [renderCompletionPush, setRenderCompletionPush] = useState<boolean>(true);
+  const [newReleasesPush, setNewReleasesPush] = useState<boolean>(true);
   const [billingAlerts, setBillingAlerts] = useState<boolean>(true);
   const [weeklyDigest, setWeeklyDigest] = useState<boolean>(false);
 
@@ -393,7 +393,7 @@ export const SettingsPage: React.FC = () => {
                       textShadow: '0 2px 4px rgba(0,0,0,0.8)'
                     }}
                   >
-                    [AI Synth Voice]: "Initiating neural warp jump in Sector 7."
+                    [Suspenseful Music]: "We need to reach the station before the countdown ends."
                   </div>
                 </div>
 
@@ -552,17 +552,17 @@ export const SettingsPage: React.FC = () => {
 
             {/* TAB 5: NOTIFICATIONS */}
             {activeTab === 'notifications' && (
-              <div className="p-6 sm:p-8 rounded-3xl bg-[#0e1224]/90 border border-purple-500/30 shadow-2xl space-y-6 animate-in fade-in duration-200">
-                <div className="border-b border-slate-800 pb-4">
-                  <h3 className="text-lg font-extrabold text-white">Notification Channels</h3>
-                  <p className="text-xs text-slate-400">Choose when and how AIflix sends you alerts and premiere updates.</p>
+              <div className="p-6 sm:p-8 rounded-3xl bg-[#12141e] border border-white/10 shadow-2xl space-y-6 animate-in fade-in duration-200">
+                <div className="border-b border-white/10 pb-4">
+                  <h3 className="text-lg font-bold text-white">Notification Channels</h3>
+                  <p className="text-xs text-slate-400">Choose when and how AIPHLIX sends you alerts and premiere updates.</p>
                 </div>
 
                 <div className="space-y-4">
-                  <label className="flex items-center justify-between p-4 rounded-2xl bg-[#080a14] border border-purple-500/20 cursor-pointer">
+                  <label className="flex items-center justify-between p-4 rounded-2xl bg-[#090a0f] border border-white/5 cursor-pointer">
                     <div>
-                      <div className="text-xs font-bold text-white">Email Alerts for AI Premieres</div>
-                      <div className="text-[11px] text-slate-400">Get notified when new 4K AI original films and series drop.</div>
+                      <div className="text-xs font-bold text-white">New Movie & TV Premieres</div>
+                      <div className="text-[11px] text-slate-400">Get notified when new 4K HDR films and series drop.</div>
                     </div>
                     <input
                       type="checkbox"
@@ -572,15 +572,15 @@ export const SettingsPage: React.FC = () => {
                     />
                   </label>
 
-                  <label className="flex items-center justify-between p-4 rounded-2xl bg-[#080a14] border border-purple-500/20 cursor-pointer">
+                  <label className="flex items-center justify-between p-4 rounded-2xl bg-[#090a0f] border border-white/5 cursor-pointer">
                     <div>
-                      <div className="text-xs font-bold text-white">Creator Studio Render Completion Alerts</div>
-                      <div className="text-[11px] text-slate-400">Receive instant push notifications when 4K scene rendering finishes.</div>
+                      <div className="text-xs font-bold text-white">Recommendations For You</div>
+                      <div className="text-[11px] text-slate-400">Receive personalized notifications based on your watchlist and history.</div>
                     </div>
                     <input
                       type="checkbox"
-                      checked={renderCompletionPush}
-                      onChange={(e) => setRenderCompletionPush(e.target.checked)}
+                      checked={newReleasesPush}
+                      onChange={(e) => setNewReleasesPush(e.target.checked)}
                       className="w-5 h-5 accent-cyan-400 rounded cursor-pointer"
                     />
                   </label>

@@ -17,7 +17,7 @@ export const ForgotPasswordPage: React.FC = () => {
   const navigate = useNavigate();
   const { addToast } = useToastStore();
 
-  const [email, setEmail] = useState<string>('alex.vance@neuralstream.ai');
+  const [email, setEmail] = useState<string>('alex.mercer@aiphlix.com');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSent, setIsSent] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');

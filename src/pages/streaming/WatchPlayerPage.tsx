@@ -24,11 +24,12 @@ import {
 } from 'lucide-react';
 
 const AUDIO_TRACKS = [
-  { id: 'en-neural', label: 'English (Original Neural Master - 5.1)' },
-  { id: 'ja-synth', label: 'Japanese (Anime Studio Synth)' },
-  { id: 'de-neural', label: 'German (Neural Dub)' },
-  { id: 'es-neural', label: 'Spanish (LatAm Synth)' },
-  { id: 'commentary', label: 'AI Director Commentary (Prompt Lore)' }
+  { id: 'en-atmos', label: 'English [Original] — Dolby Atmos 5.1' },
+  { id: 'en-stereo', label: 'English — Stereo 2.0' },
+  { id: 'es-51', label: 'Spanish (Latinoamérica) — 5.1' },
+  { id: 'fr-51', label: 'French — 5.1 Surround' },
+  { id: 'ja-51', label: 'Japanese — 5.1 Surround' },
+  { id: 'commentary', label: 'Director & Cast Audio Commentary' }
 ];
 
 const SUBTITLE_TRACKS = [
@@ -357,13 +358,13 @@ export const WatchPlayerPage: React.FC = () => {
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <Badge variant="cyan" size="xs">
-                <Sparkles className="w-2.5 h-2.5 mr-1" /> {media.aiModelUsed.split('+')[0]}
+                {media.contentRating}
               </Badge>
               <Badge variant="purple" size="xs">
                 Dolby Atmos 5.1
               </Badge>
               <Badge variant="green" size="xs">
-                {selectedQuality === 'auto' ? '4K 60FPS' : selectedQuality}
+                {selectedQuality === 'auto' ? '4K UHD' : selectedQuality}
               </Badge>
             </div>
 
@@ -473,13 +474,13 @@ export const WatchPlayerPage: React.FC = () => {
                 step={0.05}
                 value={isMuted ? 0 : volume}
                 onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-                className="w-16 sm:w-20 h-1.5 accent-cyan-400 bg-slate-800 rounded-lg cursor-pointer transition-all"
+                className="hidden sm:block w-16 sm:w-20 h-1.5 accent-cyan-400 bg-slate-800 rounded-lg cursor-pointer transition-all"
                 title="Volume"
               />
             </div>
 
             {/* Time Stamp Counter */}
-            <div className="text-xs font-mono text-slate-300 font-semibold tracking-wider">
+            <div className="text-[11px] sm:text-xs font-mono text-slate-300 font-semibold tracking-wider shrink-0">
               <span>{formatTime(currentTime)}</span>
               <span className="text-slate-500 mx-1">/</span>
               <span className="text-slate-400">{formatTime(duration)}</span>
@@ -505,7 +506,7 @@ export const WatchPlayerPage: React.FC = () => {
 
               {/* Audio & Subtitles Popover */}
               {showAudioSubMenu && (
-                <div className="absolute bottom-12 right-0 w-72 sm:w-80 p-4 rounded-2xl bg-[#0e1224]/95 backdrop-blur-xl border border-purple-500/30 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150 z-40">
+                <div className="absolute bottom-12 right-0 w-72 sm:w-80 max-w-[calc(100vw-2rem)] p-4 rounded-2xl bg-[#0e1224]/95 backdrop-blur-xl border border-purple-500/30 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150 z-40">
                   {/* Audio Tracks */}
                   <div className="space-y-2">
                     <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Audio Tracks</h4>
@@ -576,7 +577,7 @@ export const WatchPlayerPage: React.FC = () => {
 
               {/* Settings Popover */}
               {showSettingsMenu && (
-                <div className="absolute bottom-12 right-0 w-64 p-4 rounded-2xl bg-[#0e1224]/95 backdrop-blur-xl border border-purple-500/30 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150 z-40">
+                <div className="absolute bottom-12 right-0 w-64 max-w-[calc(100vw-2rem)] p-4 rounded-2xl bg-[#0e1224]/95 backdrop-blur-xl border border-purple-500/30 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150 z-40">
                   {/* Quality */}
                   <div className="space-y-2">
                     <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Video Quality</h4>
